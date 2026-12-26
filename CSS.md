@@ -40,8 +40,8 @@ css/
 
 /* Font Sizes - Headlines */
 --font-size-h1: 64px;
---font-size-h2: 48px;
---font-size-h3: 32px;
+--font-size-h2: 32px;
+--font-size-h3: 24px;
 
 /* Font Sizes - Body */
 --font-size-body: 15px;
@@ -61,8 +61,8 @@ css/
 --font-weight-black: 900;
 
 /* Letter Spacing */
---letter-spacing-tight: -2px;
---letter-spacing-normal: -1px;
+--letter-spacing-tight: -1px;
+--letter-spacing-normal: -0.5px;
 --letter-spacing-none: 0;
 --letter-spacing-slight: 0.5px;
 --letter-spacing-wide: 2px;
@@ -285,8 +285,8 @@ css/
 --z-elevated: 1;
 --z-overlay: 10;
 --z-sticky: 20;
---z-modal-backdrop: 50;
---z-modal: 100;
+--z-modal-backdrop: 500;
+--z-modal: 510;
 --z-menu: 1000;
 --z-toast: 9999;
 ```
@@ -300,7 +300,7 @@ css/
 | Overlay | `--z-overlay` | Score pickers, overlays |
 | Sticky | `--z-sticky` | Sticky headers |
 | Modal Background | `--z-modal-backdrop` | Modal backdrop |
-| Modal | `--z-modal` | Modal content, game header |
+| Modal | `--z-modal` | Modal content (sticky game header uses `--z-sticky`) |
 | Menu | `--z-menu` | Side menu system |
 | Toast | `--z-toast` | Toast notifications, fireworks |
 

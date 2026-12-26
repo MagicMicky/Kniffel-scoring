@@ -249,7 +249,7 @@ export function PageHeader({
 
   // Inner page style (simple header bar)
   const leftButton = backButton
-    ? Button({ text: '← Back', variant: 'text', onClick: backButton, className: 'text-gold' })
+    ? Button({ text: '← Back', variant: 'text', onClick: backButton, className: 'header-back' })
     : '<div class="header-spacer"></div>';
 
   const rightButtonHtml = rightButton
@@ -268,6 +268,24 @@ export function PageHeader({
         <h1 class="page-title">${title}</h1>
         ${rightButtonHtml}
       </div>
+    </div>
+  `;
+}
+
+/**
+ * Empty state placeholder
+ * @param {Object} options
+ * @param {string} options.icon - Emoji icon
+ * @param {string} options.title - Headline
+ * @param {string} [options.text] - Supporting text
+ * @returns {string} HTML string
+ */
+export function EmptyState({ icon, title, text = '' }) {
+  return `
+    <div class="empty-state">
+      <div class="empty-state-icon">${icon}</div>
+      <p class="empty-state-title">${escapeHtml(title)}</p>
+      ${text ? `<p class="empty-state-text">${escapeHtml(text)}</p>` : ''}
     </div>
   `;
 }

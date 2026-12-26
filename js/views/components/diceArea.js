@@ -17,18 +17,16 @@ export function diceArea() {
 
   if (!S.turnStarted) {
     const blitzHint = S.isBlitzMode
-      ? `<p class="text-xs mb-2" style="font-weight:600;color:var(--gold-bright)">⚡ ${BLITZ_TIMER_DURATION}s timer • 2 rolls • Score in ${BLITZ_SPEED_BONUS_WINDOW}s = <span style="color:var(--gold-pale)">+${BLITZ_SPEED_BONUS_POINTS} bonus!</span></p>`
+      ? `<p class="dice-ready-blitz">⚡ ${BLITZ_TIMER_DURATION}s timer • 2 rolls • Score in ${BLITZ_SPEED_BONUS_WINDOW}s for +${BLITZ_SPEED_BONUS_POINTS}</p>`
       : '';
     return `
-      <div class="dice-area">
-        <div class="text-center py-4">
-          <p class="text-white text-lg font-bold mb-2">Ready to roll?</p>
-          ${blitzHint}
-          <p class="text-white text-xs mb-4" style="opacity:0.7">Tap the button when you're ready</p>
-          <button class="roll-btn" onclick="startTurn()">
-            👆 Start My Turn
-          </button>
-        </div>
+      <div class="dice-area dice-ready">
+        <p class="dice-ready-title">Ready to roll?</p>
+        ${blitzHint}
+        <p class="dice-hint">Tap the button when you're ready</p>
+        <button class="roll-btn" onclick="startTurn()">
+          👆 Start My Turn
+        </button>
       </div>
     `;
   }
@@ -53,7 +51,7 @@ export function diceArea() {
   const rollBtnDisabled = S.rollCount >= maxRolls || S.rolling ? 'disabled' : '';
 
   const rollCountText = S.rollCount === 0 ? 'Roll to start!' : `Roll ${S.rollCount} of ${maxRolls}`;
-  const shakeHint = S.shakeEnabled ? '📳 Shake enabled' : 'Tap button to roll';
+  const shakeHint = S.rollCount >= maxRolls ? '' : S.shakeEnabled ? '📳 Shake to roll' : 'Tap button to roll';
 
   // Check if bonus Yahtzee is rolled
   const currentPlayer = S.game[S.cur];
@@ -78,7 +76,7 @@ export function diceArea() {
       <button class="roll-btn" onclick="rollDice()" ${rollBtnDisabled}>
         ${rollBtnText}
       </button>
-      ${S.rollCount > 0 && !S.rolling ? '<p class="text-center text-xs" style="color:rgba(255,255,255,0.6);margin-top:0.5rem">Tap dice to hold/release</p>' : ''}
+      ${S.rollCount > 0 && S.rollCount < maxRolls && !S.rolling ? '<p class="dice-hint dice-hint-below">Tap dice to hold or release</p>' : ''}
     </div>
   `;
 }
@@ -104,7 +102,7 @@ function blitzTimerDisplay() {
     <div class="blitz-timer ${warningClass}">
       <div class="timer-header">
         ${timerLabel}
-        <span class="timer-value ${isWarning ? 'text-red-400' : 'text-white'}">${timeRemaining}s</span>
+        <span class="timer-value ${isWarning ? 'timer-value-warning' : ''}">${timeRemaining}s</span>
       </div>
       <div class="timer-bar-container">
         <div class="timer-bar ${speedBonusClass}" style="width: ${percentage}%"></div>
@@ -119,25 +117,10 @@ function blitzTimerDisplay() {
  */
 function bonusYahtzeeBanner() {
   return `
-    <div class="card" style="margin: 1rem 0; padding: 1rem; text-align: center;
-                background: linear-gradient(135deg, rgba(230, 184, 115, 0.3) 0%, rgba(218, 168, 94, 0.3) 100%);
-                border: 2px solid var(--gold-primary); box-shadow: 0 4px 20px var(--focusRing);
-                animation: pulse 1.5s ease-in-out infinite;">
-      <div style="font-size: 1.5rem; font-weight: 800; color: var(--gold-bright); margin-bottom: 0.25rem;">
-        🎉 BONUS YAHTZEE! 🎉
-      </div>
-      <div style="font-size: 0.875rem; color: var(--text); font-weight: 600; margin-bottom: 0.5rem;">
-        +100 points added automatically!
-      </div>
-      <div style="font-size: 0.75rem; color: var(--muted);">
-        ⬇️ Now select where to score these dice below ⬇️
-      </div>
+    <div class="bonus-banner">
+      <div class="bonus-banner-title">🎉 Bonus Yahtzee!</div>
+      <div class="bonus-banner-text">+100 bonus points with this roll</div>
+      <div class="bonus-banner-note">Now pick a category to score these dice</div>
     </div>
-    <style>
-      @keyframes pulse {
-        0%, 100% { transform: scale(1); }
-        50% { transform: scale(1.02); }
-      }
-    </style>
   `;
 }

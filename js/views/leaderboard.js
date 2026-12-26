@@ -6,7 +6,8 @@
 import { S } from '../state.js';
 import { COLORS } from '../constants.js';
 import { escapeHtml } from '../utils/helpers.js';
-import { PageHeader } from '../components/ui.js';
+import { PageHeader, EmptyState } from '../components/ui.js';
+import { confirmModal } from './components/modal.js';
 
 /**
  * Calculate player statistics from history
@@ -147,17 +148,64 @@ function getAchievements(stats, isChampion, isSharpshooter, isLucky) {
 }
 
 /**
+ * Count games per leaderboard tab
+ * @returns {{normal: number, blitz: number}}
+ */
+function gameCounts() {
+  const blitz = S.history.filter(g => g.isBlitzMode === true).length;
+  return { normal: S.history.length - blitz, blitz };
+}
+
+/**
+ * Page shell shared by all leaderboard states
+ * @param {string} body - Page content below the header
+ * @param {boolean} [showTabs] - Whether to show the mode tabs
+ * @returns {string} HTML string
+ */
+function leaderboardPage(body, showTabs = true) {
+  const counts = gameCounts();
+  const tab = (id, label, count) => `
+    <button class="tab-btn ${S.leaderboardTab === id ? 'active' : ''}"
+            onclick="switchLeaderboardTab('${id}')">
+      ${label}${count > 0 ? ` <span class="tab-count">${count}</span>` : ''}
+    </button>`;
+
+  const tabs = showTabs ? `
+    <div class="leaderboard-tabs">
+      ${tab('normal', '📝 Normal', counts.normal)}
+      ${tab('blitz', '⚡ Blitz', counts.blitz)}
+    </div>` : '';
+
+  return `
+    <div class="container container-fullheight">
+      ${PageHeader({
+        title: '🏆 Leaderboard',
+        backButton: 'navigateTo(\'setup\')'
+      })}
+      ${tabs}
+      ${body}
+    </div>
+  `;
+}
+
+/**
  * Render the leaderboard view
  * @returns {string} HTML string
  */
 export function leaderboardView() {
   if (S.known.length === 0) {
-    return noPlayersMessage();
+    return leaderboardPage(EmptyState({
+      icon: '🏆', title: 'No players yet', text: 'Add some players to get started'
+    }), false);
   }
 
   if (S.history.length === 0) {
-    return noGamesMessage();
+    return leaderboardPage(EmptyState({
+      icon: '🎮', title: 'No games played yet', text: 'Finish a game to see the leaderboard'
+    }), false);
   }
+
+  const isBlitz = S.leaderboardTab === 'blitz';
 
   // Calculate stats for all players using the selected tab mode
   const playerStats = S.known.map((player, index) => {
@@ -171,7 +219,11 @@ export function leaderboardView() {
 
   // Check if there are no games for this mode
   if (playerStats.length === 0) {
-    return noGamesForModeMessage();
+    return leaderboardPage(EmptyState({
+      icon: isBlitz ? '⚡' : '📝',
+      title: `No ${isBlitz ? 'blitz' : 'normal'} games yet`,
+      text: `Play a ${isBlitz ? 'blitz' : 'normal'} game to see rankings here`
+    }));
   }
 
   // Sort by average score (primary) and win rate (secondary)
@@ -185,10 +237,16 @@ export function leaderboardView() {
   const maxAvgScore = Math.max(...playerStats.map(p => p.avgScore));
   const maxYahtzees = Math.max(...playerStats.map(p => p.totalYahtzees));
 
+  const statBox = (value, label) => `
+    <div class="stat-box">
+      <div class="stat-value">${value}</div>
+      <div class="stat-label">${label}</div>
+    </div>`;
+
   // Generate leaderboard HTML
   const leaderboardHtml = playerStats.map((player, index) => {
     const rank = index + 1;
-    const rankEmoji = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `${rank}.`;
+    const rankEmoji = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : rank;
 
     const isChampion = player.wins === maxWins && maxWins > 0;
     const isSharpshooter = player.avgScore === maxAvgScore && player.gamesPlayed >= 3;
@@ -199,203 +257,47 @@ export function leaderboardView() {
       ? `<div class="achievements-row">
           ${achievements.map(a => `
             <button class="achievement-badge" onclick="showBadgeInfo('${a.icon}', '${a.name}', '${escapeHtml(a.desc)}')">
-              <span class="achievement-icon">${a.icon}</span>
+              <span class="achievement-icon">${a.icon}</span>${a.name}
             </button>
           `).join('')}
          </div>`
       : '';
 
+    const plural = (n, word) => `${n} ${word}${n !== 1 ? 's' : ''}`;
+
     return `
-      <div class="leaderboard-card glass rounded-2xl p-4 mb-3"
-           style="border-left: 4px solid ${player.color}">
-        <div class="flex items-start justify-between mb-3">
-          <div class="flex items-center gap-3 flex-1">
-            <div class="rank-badge ${rank <= 3 ? 'rank-top' : ''}">
-              ${rankEmoji}
-            </div>
-            <div class="flex-1">
-              <h3 class="text-xl font-black text-white mb-1">${escapeHtml(player.name)}</h3>
-              <div class="flex gap-2 flex-wrap text-xs">
-                <span class="stat-pill">
-                  🎮 ${player.gamesPlayed} game${player.gamesPlayed !== 1 ? 's' : ''}
-                </span>
-                <span class="stat-pill stat-pill-green">
-                  🏆 ${player.wins} win${player.wins !== 1 ? 's' : ''}
-                </span>
-                <span class="stat-pill stat-pill-blue">
-                  📊 ${player.winRate}% win rate
-                </span>
-              </div>
-            </div>
+      <div class="leaderboard-card" style="border-left-color:${player.color}">
+        <div class="leaderboard-head">
+          <div class="rank-badge ${rank <= 3 ? 'rank-top' : ''}">${rankEmoji}</div>
+          <div class="min-w-0 flex-1">
+            <h3 class="leaderboard-name truncate">${escapeHtml(player.name)}</h3>
+            <p class="leaderboard-meta">
+              ${plural(player.gamesPlayed, 'game')} · ${plural(player.wins, 'win')} · ${player.winRate}% win rate
+            </p>
           </div>
         </div>
-
         ${achievementsBadges}
-
         <div class="stats-grid">
-          <div class="stat-box">
-            <div class="stat-value">${player.avgScore}</div>
-            <div class="stat-label">Average</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-value text-green-400">${player.bestScore}</div>
-            <div class="stat-label">Best</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-value text-orange-400">${player.worstScore}</div>
-            <div class="stat-label">Worst</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-value text-yellow-400">🎲 ${player.totalYahtzees}</div>
-            <div class="stat-label">Yahtzees</div>
-          </div>
+          ${statBox(player.avgScore, 'Average')}
+          ${statBox(player.bestScore, 'Best')}
+          ${statBox(player.worstScore, 'Worst')}
+          ${statBox(player.totalYahtzees, 'Yahtzees')}
         </div>
       </div>
     `;
   }).join('');
 
   // Badge info modal
-  const badgeModal = S.selectedBadge ? `
-    <div class="modal-overlay" onclick="closeBadgeInfo()">
-      <div class="modal badge-modal" onclick="event.stopPropagation()">
-        <div class="text-center mb-4">
-          <div class="badge-modal-icon">${S.selectedBadge.icon}</div>
-          <h2 class="text-2xl font-black text-white mb-2">${escapeHtml(S.selectedBadge.name)}</h2>
-          <p class="text-purple-200">${escapeHtml(S.selectedBadge.desc)}</p>
-        </div>
-        <button class="btn btn-primary w-full" onclick="closeBadgeInfo()">Got it!</button>
-      </div>
-    </div>
-  ` : '';
+  const badgeModal = S.selectedBadge ? confirmModal({
+    icon: S.selectedBadge.icon,
+    title: escapeHtml(S.selectedBadge.name),
+    message: escapeHtml(S.selectedBadge.desc),
+    onClose: 'closeBadgeInfo()',
+    buttons: [{ text: 'Got it', variant: 'primary', onClick: 'closeBadgeInfo()' }]
+  }) : '';
 
-  // Tab labels with counts
-  const normalCount = S.known.reduce((sum, player) => {
-    const stats = calculatePlayerStats(player.id, 'normal');
-    return sum + stats.gamesPlayed;
-  }, 0);
-  const blitzCount = S.known.reduce((sum, player) => {
-    const stats = calculatePlayerStats(player.id, 'blitz');
-    return sum + stats.gamesPlayed;
-  }, 0);
-
-  return `
-    <div class="container container-fullheight p-md">
-      ${PageHeader({
-        title: '🏆 Leaderboard',
-        backButton: 'navigateTo(\'setup\')'
-      })}
-
-      <div class="leaderboard-tabs mb-4">
-        <button
-          class="tab-btn ${S.leaderboardTab === 'normal' ? 'active' : ''}"
-          onclick="switchLeaderboardTab('normal')"
-        >
-          📝 Normal Mode ${normalCount > 0 ? `(${normalCount})` : ''}
-        </button>
-        <button
-          class="tab-btn ${S.leaderboardTab === 'blitz' ? 'active' : ''}"
-          onclick="switchLeaderboardTab('blitz')"
-        >
-          ⚡ Blitz Mode ${blitzCount > 0 ? `(${blitzCount})` : ''}
-        </button>
-      </div>
-
-      <div class="glass rounded-2xl p-4 mb-4 text-center">
-        <p class="text-purple-200 text-sm">
-          📈 Ranked by average score across ${S.leaderboardTab === 'blitz' ? 'blitz' : 'normal'} games
-        </p>
-      </div>
-
-      ${leaderboardHtml}
-    </div>
-    ${badgeModal}
-  `;
-}
-
-/**
- * Create no players message
- */
-function noPlayersMessage() {
-  return `
-    <div class="container container-fullheight p-md">
-      ${PageHeader({
-        title: '🏆 Leaderboard',
-        backButton: 'navigateTo(\'setup\')'
-      })}
-      <div class="text-center py-10 text-purple-200">
-        <p class="text-5xl mb-4">🏆</p>
-        <p class="text-xl mb-2">No players yet!</p>
-        <p class="text-sm">Add some players to get started</p>
-      </div>
-    </div>
-  `;
-}
-
-/**
- * Create no games message
- */
-function noGamesMessage() {
-  return `
-    <div class="container container-fullheight p-md">
-      ${PageHeader({
-        title: '🏆 Leaderboard',
-        backButton: 'navigateTo(\'setup\')'
-      })}
-      <div class="text-center py-10 text-purple-200">
-        <p class="text-5xl mb-4">🎮</p>
-        <p class="text-xl mb-2">No games played yet!</p>
-        <p class="text-sm">Play some games to see the leaderboard</p>
-      </div>
-    </div>
-  `;
-}
-
-/**
- * Create no games for selected mode message
- */
-function noGamesForModeMessage() {
-  const isBlitz = S.leaderboardTab === 'blitz';
-  const emoji = isBlitz ? '⚡' : '📝';
-  const modeName = isBlitz ? 'Blitz Mode' : 'Normal Mode';
-  const otherTab = isBlitz ? 'normal' : 'blitz';
-
-  // Tab labels with counts
-  const normalCount = S.known.reduce((sum, player) => {
-    const stats = calculatePlayerStats(player.id, 'normal');
-    return sum + stats.gamesPlayed;
-  }, 0);
-  const blitzCount = S.known.reduce((sum, player) => {
-    const stats = calculatePlayerStats(player.id, 'blitz');
-    return sum + stats.gamesPlayed;
-  }, 0);
-
-  return `
-    <div class="container container-fullheight p-md">
-      ${PageHeader({
-        title: '🏆 Leaderboard',
-        backButton: 'navigateTo(\'setup\')'
-      })}
-
-      <div class="leaderboard-tabs mb-4">
-        <button
-          class="tab-btn ${S.leaderboardTab === 'normal' ? 'active' : ''}"
-          onclick="switchLeaderboardTab('normal')"
-        >
-          📝 Normal Mode ${normalCount > 0 ? `(${normalCount})` : ''}
-        </button>
-        <button
-          class="tab-btn ${S.leaderboardTab === 'blitz' ? 'active' : ''}"
-          onclick="switchLeaderboardTab('blitz')"
-        >
-          ⚡ Blitz Mode ${blitzCount > 0 ? `(${blitzCount})` : ''}
-        </button>
-      </div>
-
-      <div class="text-center py-10 text-purple-200">
-        <p class="text-5xl mb-4">${emoji}</p>
-        <p class="text-xl mb-2">No ${modeName} games yet!</p>
-        <p class="text-sm">Play some ${modeName.toLowerCase()} games to see the leaderboard</p>
-      </div>
-    </div>
-  `;
+  return leaderboardPage(`
+    <p class="leaderboard-caption">Ranked by average score across ${isBlitz ? 'blitz' : 'normal'} games</p>
+    ${leaderboardHtml}
+  `) + badgeModal;
 }

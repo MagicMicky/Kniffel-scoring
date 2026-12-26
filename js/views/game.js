@@ -10,7 +10,7 @@ import { color, escapeHtml, formatDate, formatTime } from '../utils/helpers.js';
 import { playerCarousel } from './components/playerCard.js';
 import { diceArea } from './components/diceArea.js';
 import { picker } from './components/picker.js';
-import { modal } from './components/modal.js';
+import { modal, confirmModal } from './components/modal.js';
 import { PageHeader, Button } from '../components/ui.js';
 import {
   upperScoreRow, lowerScoreRow,
@@ -48,11 +48,11 @@ export function gameView(options = {}) {
 
   return `
     <div class="game-container ${S.isBlitzMode ? 'blitz-mode' : ''}">
-      ${gameHeader(isPlayMode)}
-      <div style="position:sticky;top:calc(52px);z-index:99;background:var(--bg-primary);border-bottom:2px solid var(--border-primary);box-shadow:0 4px 12px rgba(0,0,0,0.4)">
+      <div class="game-sticky-header">
+        ${gameHeader(isPlayMode)}
         ${playerCarousel(S.game, S.cur)}
       </div>
-      <div style="padding:var(--space-md);max-width:28rem;margin:0 auto">
+      <div class="game-content">
         ${diceArea()}
         ${S.bonusJustClaimed && !isPlayMode ? bonusReminderBanner() : ''}
         ${hasUpperCategories ? upperSection(scores, isPlayMode, possibleScores, canSelectScore) : ''}
@@ -110,35 +110,35 @@ function getModeBadge(game) {
  */
 function gameViewReview(game, playerIndex) {
   const players = game.players;
-  const duration = game.dur ? ` • ${game.dur} minutes` : '';
+  const duration = game.dur ? ` · ${game.dur} min` : '';
   const modeBadge = getModeBadge(game);
+  const isBlitzGame = game.isBlitzMode === true;
 
   // Render all players' scorecards
   const allPlayersScores = players.map((player, index) => {
-    const playerColor = color(player.pid);
     const scores = player.scores;
 
     return `
-      <div style="margin-bottom:var(--space-xl);scroll-margin-top:120px;" id="player-${index}">
-        <div class="box" style="border-left:4px solid ${playerColor};margin-bottom:var(--space-md)">
-          <h2 style="color:${playerColor};font-family:var(--font-display);font-size:var(--font-size-h3);font-weight:var(--font-weight-black);margin-bottom:var(--space-xs)">${escapeHtml(player.name)}</h2>
-          <p style="color:var(--muted);font-size:var(--font-size-small)">Final Score: ${player.total}</p>
+      <section class="review-player" id="player-${index}">
+        <div class="review-player-head" style="border-left-color:${color(player.pid)}">
+          <h2 class="review-player-name truncate">${escapeHtml(player.name)}</h2>
+          <span class="review-player-total">${player.total}</span>
         </div>
 
-        ${upperSection(scores, 'review')}
-        ${lowerSection(scores, 'review')}
+        ${upperSection(scores, 'review', null, null, isBlitzGame)}
+        ${lowerSection(scores, 'review', null, null, isBlitzGame)}
 
         <div class="total-card">
           <div class="label">Grand Total</div>
           <div class="value">${player.total}</div>
           <div class="breakdown">
-            <span>Upper: ${upTot(scores)} + ${upBonus(scores)}</span>
-            <span>Lower: ${loTot(scores)}</span>
+            <span>Upper ${upTot(scores)}${!isBlitzGame && upTot(scores) >= 63 ? ' + 35' : ''}</span>
+            <span>Lower ${LOWER.reduce((sum, c) => sum + (scores[c.id] || 0), 0) + (isBlitzGame ? 0 : (scores.bonus || 0))}</span>
           </div>
         </div>
-      </div>
+      </section>
     `;
-  }).join('<div class="accent-line" style="margin:var(--space-xl) 0"></div>');
+  }).join('');
 
   // Standings
   const sortedPlayers = [...players].sort((a, b) => b.total - a.total);
@@ -151,22 +151,20 @@ function gameViewReview(game, playerIndex) {
         ${reviewHeader()}
       </div>
 
-      <div style="padding:var(--space-md);max-width:28rem;margin:0 auto">
-        <div class="session-info" style="margin-bottom:var(--space-md);flex-wrap:wrap;justify-content:center;gap:var(--space-sm)">
-          <span class="session-value">
-            ${formatDate(game.date)} • ${formatTime(game.date)}${duration}
-          </span>
+      <div class="game-content">
+        <div class="review-meta">
+          <span>${formatDate(game.date)} · ${formatTime(game.date)}${duration}</span>
           <span class="mode-badge ${modeBadge.cssClass}">
             ${modeBadge.icon} ${modeBadge.label}
           </span>
         </div>
 
-        ${allPlayersScores}
-
-        <div class="card" style="margin-top:var(--space-xl)">
-          <h3 class="section-title">📊 Final Standings</h3>
+        <div class="card">
+          <h3 class="section-title">Final Standings</h3>
           ${standingsHtml}
         </div>
+
+        ${allPlayersScores}
       </div>
     </div>
   `;
@@ -195,13 +193,19 @@ function gameHeader(isPlayMode) {
  * @param {boolean} canSelectScore - Whether player can select a score
  * @returns {string} HTML string
  */
-function upperSection(scores, isPlayMode, possibleScores, canSelectScore) {
+function upperSection(scores, isPlayMode, possibleScores, canSelectScore, reviewBlitz = false) {
   const isReviewMode = isPlayMode === 'review';
+  // Blitz rules: only the drawn categories count and there are no bonuses.
+  // In review the game record decides, not whatever game was played last.
+  const isBlitz = isReviewMode ? reviewBlitz : S.isBlitzMode;
 
-  // Filter categories for blitz mode (not applicable in review mode)
-  const categories = (!isReviewMode && S.isBlitzMode)
-    ? UPPER.filter(c => S.blitzCategories.includes(c.id))
-    : UPPER;
+  const categories = !isBlitz
+    ? UPPER
+    : isReviewMode
+      ? UPPER.filter(c => scores[c.id] !== null && scores[c.id] !== undefined)
+      : UPPER.filter(c => S.blitzCategories.includes(c.id));
+
+  if (categories.length === 0) return '';
 
   const rows = categories.map(c => {
     if (isReviewMode) {
@@ -213,26 +217,28 @@ function upperSection(scores, isPlayMode, possibleScores, canSelectScore) {
     }
   }).join('');
 
-  const bonusValue = upBonus(scores);
-  const bonusText = bonusValue ? '+35' : '0';
-  const bonusClass = bonusValue ? 'achieved' : 'not-achieved';
   const upperTotal = upTot(scores);
   const bonusAchieved = upperTotal >= 63;
+  const bonusText = bonusAchieved ? '+35' : '0';
+  const bonusClass = bonusAchieved ? 'achieved' : 'not-achieved';
   const progressClass = bonusAchieved ? 'complete' : '';
+  const bonusNote = bonusAchieved ? 'reached 63' : `${63 - upperTotal} to go`;
 
-  // Disable bonus display in blitz mode (not in review mode)
-  const showBonus = isReviewMode || !S.isBlitzMode;
+  const showBonus = !isBlitz;
 
   return `
     <div class="card">
       <div class="score-section-header">
         <h2>Upper Section</h2>
-        <span class="section-progress ${progressClass}">${upperTotal}/63</span>
+        <span class="section-progress ${progressClass}">${isBlitz ? upperTotal : `${upperTotal}/63`}</span>
       </div>
       ${rows}
       ${showBonus ? `
         <div class="score-section-footer">
-          <span class="label">Upper Bonus</span>
+          <div>
+            <span class="label">Upper Bonus</span>
+            <span class="label-note">${bonusNote}</span>
+          </div>
           <span class="value ${bonusClass}">${bonusText}</span>
         </div>
       ` : ''}
@@ -248,13 +254,17 @@ function upperSection(scores, isPlayMode, possibleScores, canSelectScore) {
  * @param {boolean} canSelectScore - Whether player can select a score
  * @returns {string} HTML string
  */
-function lowerSection(scores, isPlayMode, possibleScores, canSelectScore) {
+function lowerSection(scores, isPlayMode, possibleScores, canSelectScore, reviewBlitz = false) {
   const isReviewMode = isPlayMode === 'review';
+  const isBlitz = isReviewMode ? reviewBlitz : S.isBlitzMode;
 
-  // Filter categories for blitz mode (not applicable in review mode)
-  const categories = (!isReviewMode && S.isBlitzMode)
-    ? LOWER.filter(c => S.blitzCategories.includes(c.id))
-    : LOWER;
+  const categories = !isBlitz
+    ? LOWER
+    : isReviewMode
+      ? LOWER.filter(c => scores[c.id] !== null && scores[c.id] !== undefined)
+      : LOWER.filter(c => S.blitzCategories.includes(c.id));
+
+  if (categories.length === 0) return '';
 
   const rows = categories.map(c => {
     if (isReviewMode) {
@@ -266,36 +276,33 @@ function lowerSection(scores, isPlayMode, possibleScores, canSelectScore) {
     }
   }).join('');
 
-  // Disable Yahtzee bonus display in blitz mode (not in review mode)
-  const hasYahtzee = isReviewMode || !S.isBlitzMode;
+  const hasYahtzee = !isBlitz;
   const bonusAmount = scores.bonus || 0;
 
-  const yahtzeeBonus = hasYahtzee
-    ? (isReviewMode || isPlayMode
-      ? `<div class="score-section-footer">
-          <div>
-            <span class="label">Yahtzee Bonus</span>
-            <span class="label" style="font-size:0.75rem;opacity:0.7;margin-left:0.5rem">+100 each</span>
-          </div>
-          <span class="value">+${bonusAmount}</span>
-         </div>`
-      : `<div class="score-section-footer">
-          <div>
-            <span class="label">Yahtzee Bonus</span>
-            <span class="label" style="font-size:0.75rem;opacity:0.7;margin-left:0.5rem">+100 each</span>
-          </div>
-          <div style="display:flex;align-items:center;gap:0.75rem">
-            <span class="value">+${bonusAmount}</span>
-            <button class="btn-sm ${scores.yahtzee === 50 ? 'btn-primary' : 'btn-secondary'}"
-                    onclick="addBonus()" ${scores.yahtzee !== 50 ? 'disabled' : ''}>+100</button>
-          </div>
-         </div>`)
+  const bonusClass = bonusAmount > 0 ? 'achieved' : 'not-achieved';
+  const bonusValue = `<span class="value ${bonusClass}">${bonusAmount > 0 ? '+' + bonusAmount : '0'}</span>`;
+  const claimButton = !isReviewMode && !isPlayMode
+    ? `<button class="btn-sm ${scores.yahtzee === 50 ? 'btn-primary' : 'btn-secondary'}"
+               onclick="addBonus()" ${scores.yahtzee !== 50 ? 'disabled' : ''}>+100</button>`
     : '';
 
-  const lowerTotal = loTot(scores);
+  const yahtzeeBonus = hasYahtzee
+    ? `<div class="score-section-footer">
+        <div>
+          <span class="label">Yahtzee Bonus</span>
+          <span class="label-note">+100 each</span>
+        </div>
+        <div class="score-row-actions">
+          ${bonusValue}
+          ${claimButton}
+        </div>
+       </div>`
+    : '';
+
+  const lowerTotal = LOWER.reduce((sum, c) => sum + (scores[c.id] || 0), 0) + (isBlitz ? 0 : bonusAmount);
 
   return `
-    <div class="card" style="margin-top: var(--space-lg);">
+    <div class="card">
       <div class="score-section-header">
         <h2>Lower Section</h2>
         <span class="section-progress">${lowerTotal}</span>
@@ -314,8 +321,8 @@ function reviewHeader() {
     <div class="game-header">
       <div class="game-header-content">
         <button class="btn-text" onclick="closeHistoryDetail()">← Back</button>
-        <h1>Review</h1>
-        <div style="width:4rem"></div>
+        <h1>Scorecard</h1>
+        <div class="game-header-spacer"></div>
       </div>
     </div>
   `;
@@ -325,21 +332,15 @@ function reviewHeader() {
  * Create finish confirmation modal
  */
 function finishConfirmModal() {
-  return modal(`
-    <div class="text-center" style="margin-bottom:var(--space-lg)">
-      <div style="font-size:4rem;margin-bottom:var(--space-md)">🎉</div>
-      <h3 style="font-size:var(--font-size-h3);font-weight:var(--font-weight-black);color:var(--text);margin-bottom:var(--space-xs);font-family:var(--font-body)">Game Complete!</h3>
-      <p style="color:var(--text-secondary);font-family:var(--font-body)">All scores have been entered.</p>
-    </div>
-    <div class="flex flex-col gap-3">
-      <button class="btn-primary w-full" onclick="confirmFinish()">
-        🏆 Reveal Winners!
-      </button>
-      <button class="btn-secondary w-full" onclick="S.finishModal=false;R()">
-        Keep Playing
-      </button>
-    </div>
-  `, 'event.stopPropagation()');
+  return confirmModal({
+    icon: '🎉',
+    title: 'Game Complete!',
+    message: 'All scores have been entered.',
+    buttons: [
+      { text: '🏆 Reveal Winners', variant: 'primary', onClick: 'confirmFinish()' },
+      { text: 'Keep Playing', variant: 'secondary', onClick: 'S.finishModal=false;R()' }
+    ]
+  });
 }
 
 /**
@@ -347,28 +348,23 @@ function finishConfirmModal() {
  */
 function earlyFinishModal() {
   const emptyCount = S.game.reduce((sum, p) => {
-    const scores = p.scores;
-    return sum + Object.keys(scores).filter(k => k !== 'bonus' && scores[k] === null).length;
+    const categories = S.isBlitzMode && S.blitzCategories.length > 0
+      ? S.blitzCategories
+      : [...UPPER, ...LOWER].map(c => c.id);
+    return sum + categories.filter(k => p.scores[k] === null).length;
   }, 0);
 
-  return modal(`
-    <div class="text-center" style="margin-bottom:var(--space-lg)">
-      <div style="font-size:4rem;margin-bottom:var(--space-md)">⚠️</div>
-      <h3 style="font-size:var(--font-size-h3);font-weight:var(--font-weight-black);color:var(--text);margin-bottom:var(--space-xs);font-family:var(--font-body)">Game Not Complete</h3>
-      <p style="color:var(--text-secondary);margin-bottom:var(--space-xs);font-family:var(--font-body)">
-        There are still <span style="font-weight:var(--font-weight-bold);color:var(--error)">${emptyCount} empty scores</span>.
-      </p>
-      <p style="color:var(--muted);font-size:var(--font-size-small);font-family:var(--font-body)">Are you sure you want to finish early?</p>
-    </div>
-    <div class="flex flex-col gap-3">
-      <button class="btn-primary w-full" onclick="confirmEarlyFinish()">
-        Finish Anyway
-      </button>
-      <button class="btn-secondary w-full" onclick="S.earlyFinishModal=false;R()">
-        Keep Playing
-      </button>
-    </div>
-  `, 'event.stopPropagation()');
+  return confirmModal({
+    icon: '⚠️',
+    title: 'Finish Early?',
+    message: `There ${emptyCount === 1 ? 'is' : 'are'} still <strong class="text-danger">${emptyCount} empty score${emptyCount === 1 ? '' : 's'}</strong>.`,
+    submessage: 'Empty categories will count as zero.',
+    onClose: 'S.earlyFinishModal=false;R()',
+    buttons: [
+      { text: 'Finish Anyway', variant: 'primary', onClick: 'confirmEarlyFinish()' },
+      { text: 'Keep Playing', variant: 'secondary', onClick: 'S.earlyFinishModal=false;R()' }
+    ]
+  });
 }
 
 /**
@@ -380,52 +376,35 @@ function playerDetailsModal(player) {
   const upperBonusVal = upBonus(scores);
   const lowerTotal = loTot(scores);
   const grandTotal = grand(scores);
-  const filledScores = Object.keys(scores).filter(k => k !== 'bonus' && scores[k] !== null).length;
-  const totalScores = UPPER.length + LOWER.length;
-  const playerColor = color(player.id);
+  const categories = S.isBlitzMode && S.blitzCategories.length > 0
+    ? S.blitzCategories
+    : [...UPPER, ...LOWER].map(c => c.id);
+  const filledScores = categories.filter(k => scores[k] !== null).length;
+  const close = 'S.playerDetailsModal=false;R()';
+
+  const row = (label, value, sub = false) => `
+    <div class="detail-row ${sub ? 'detail-row-sub' : ''}">
+      <span>${label}</span>
+      <span class="detail-value">${value}</span>
+    </div>`;
 
   return modal(`
-    <button class="btn-text" style="position:absolute;top:var(--space-md);right:var(--space-md)"
-            onclick="S.playerDetailsModal=false;R()">✕</button>
-    <div class="text-center" style="margin-bottom:var(--space-lg)">
-      <h3 style="font-size:var(--font-size-h2);font-weight:var(--font-weight-black);color:var(--text);margin-bottom:var(--space-xs);font-family:var(--font-display)">${escapeHtml(player.name)}</h3>
-      <p style="color:var(--text-secondary);font-family:var(--font-body)">Player Details</p>
+    <button class="modal-close" aria-label="Close" onclick="${close}">✕</button>
+    <div class="modal-hero">
+      <h3 class="modal-title font-display truncate">${escapeHtml(player.name)}</h3>
+      <p class="modal-text">${filledScores} of ${categories.length} categories scored</p>
     </div>
-    <div class="box" style="padding:var(--space-lg)">
-      <div class="flex justify-between items-center" style="margin-bottom:var(--space-md)">
-        <span style="color:var(--text-secondary);font-family:var(--font-body)">Grand Total</span>
-        <span style="font-size:var(--font-size-h2);font-weight:var(--font-weight-black);color:var(--gold-bright);font-family:var(--font-display);letter-spacing:var(--letter-spacing-tight)">${grandTotal}</span>
-      </div>
-      <div class="accent-line"></div>
-      <div class="flex justify-between items-center" style="margin-bottom:var(--space-sm)">
-        <span style="color:var(--text-secondary);font-family:var(--font-body)">Upper Section</span>
-        <span style="font-size:var(--font-size-number-md);font-weight:var(--font-weight-bold);color:var(--gold-pale);font-family:var(--font-display)">${upperTotal}</span>
-      </div>
-      <div class="flex justify-between items-center" style="margin-bottom:var(--space-sm);padding-left:var(--space-md)">
-        <span style="color:var(--muted);font-size:var(--font-size-small);font-family:var(--font-body)">Base Score</span>
-        <span style="font-size:var(--font-size-body);color:var(--text-secondary);font-family:var(--font-display)">${upperTotal}</span>
-      </div>
-      <div class="flex justify-between items-center" style="margin-bottom:var(--space-md);padding-left:var(--space-md)">
-        <span style="color:var(--muted);font-size:var(--font-size-small);font-family:var(--font-body)">Bonus</span>
-        <span style="font-size:var(--font-size-body);color:var(--text-secondary);font-family:var(--font-display)">${upperBonusVal ? '+35 ✓' : '0'}</span>
-      </div>
-      <div class="accent-line"></div>
-      <div class="flex justify-between items-center" style="margin-bottom:var(--space-sm)">
-        <span style="color:var(--text-secondary);font-family:var(--font-body)">Lower Section</span>
-        <span style="font-size:var(--font-size-number-md);font-weight:var(--font-weight-bold);color:var(--gold-pale);font-family:var(--font-display)">${lowerTotal}</span>
-      </div>
-      <div class="flex justify-between items-center" style="margin-bottom:var(--space-md);padding-left:var(--space-md)">
-        <span style="color:var(--muted);font-size:var(--font-size-small);font-family:var(--font-body)">Yahtzee Bonus</span>
-        <span style="font-size:var(--font-size-body);color:var(--text-secondary);font-family:var(--font-display)">+${scores.bonus || 0}</span>
-      </div>
-      <div class="accent-line"></div>
-      <div class="flex justify-between items-center">
-        <span style="color:var(--text-secondary);font-family:var(--font-body)">Progress</span>
-        <span style="font-size:var(--font-size-number-sm);font-weight:var(--font-weight-bold);color:var(--gold-primary);font-family:var(--font-display)">${filledScores}/${totalScores}</span>
-      </div>
+    <div class="total-card">
+      <div class="label">Grand Total</div>
+      <div class="value">${grandTotal}</div>
     </div>
-  `, 'S.playerDetailsModal=false;R()', '',
-    `background:linear-gradient(135deg, ${playerColor} 0%, ${playerColor}dd 100%);color:white;border:none`);
+    <div class="detail-list">
+      ${row('Upper Section', upperTotal)}
+      ${S.isBlitzMode ? '' : row('Upper bonus', upperBonusVal ? '+35' : `${Math.max(0, 63 - upperTotal)} to go`, true)}
+      ${row('Lower Section', lowerTotal)}
+      ${S.isBlitzMode ? '' : row('Yahtzee bonus', scores.bonus ? '+' + scores.bonus : '0', true)}
+    </div>
+  `, close, 'modal-details', `border-left-color:${color(player.id)}`);
 }
 
 /**
@@ -434,25 +413,10 @@ function playerDetailsModal(player) {
  */
 function bonusReminderBanner() {
   return `
-    <div class="card" style="margin: 1rem 0 1rem 0; padding: 1rem; text-align: center;
-                background: linear-gradient(135deg, rgba(230, 184, 115, 0.3) 0%, rgba(218, 168, 94, 0.3) 100%);
-                border: 2px solid var(--gold-primary); box-shadow: 0 4px 20px var(--focusRing);
-                animation: pulse 1.5s ease-in-out infinite;">
-      <div style="font-size: 1.25rem; font-weight: 800; color: var(--gold-bright); margin-bottom: 0.25rem;">
-        ✅ Bonus Claimed! +100
-      </div>
-      <div style="font-size: 0.875rem; color: var(--text); font-weight: 600;">
-        ⬇️ Now score your roll in any category below ⬇️
-      </div>
-      <div style="font-size: 0.75rem; color: var(--muted); margin-top: 0.25rem;">
-        (Use as joker: Chance, 3/4 of a kind, etc.)
-      </div>
+    <div class="bonus-banner">
+      <div class="bonus-banner-title">✅ Bonus Claimed! +100</div>
+      <div class="bonus-banner-text">Now score your roll in any category below</div>
+      <div class="bonus-banner-note">Use it as a joker: Chance, 3 or 4 of a Kind…</div>
     </div>
-    <style>
-      @keyframes pulse {
-        0%, 100% { transform: scale(1); }
-        50% { transform: scale(1.02); }
-      }
-    </style>
   `;
 }

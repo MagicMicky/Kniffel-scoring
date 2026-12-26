@@ -5,7 +5,7 @@
 
 import { S } from '../state.js';
 import { showToast } from './toast.js';
-import { ensureSpeedBonuses } from '../utils/storage.js';
+import { ensureSpeedBonuses, save } from '../utils/storage.js';
 
 /**
  * Export all data to JSON file
@@ -14,8 +14,8 @@ export function exportData() {
   const data = {
     version: 1,
     exportedAt: new Date().toISOString(),
-    players: JSON.parse(localStorage.getItem('yahtzeeP') || '[]'),
-    history: JSON.parse(localStorage.getItem('yahtzeeH') || '[]')
+    players: S.known,
+    history: S.history
   };
 
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
@@ -46,8 +46,8 @@ export function importData(jsonString, render) {
     }
 
     // Load existing
-    let players = JSON.parse(localStorage.getItem('yahtzeeP') || '[]');
-    let history = JSON.parse(localStorage.getItem('yahtzeeH') || '[]');
+    const players = [...S.known];
+    const history = [...S.history];
 
     // Merge players (avoid duplicates by id)
     const existingPlayerIds = new Set(players.map(p => p.id));
@@ -75,17 +75,15 @@ export function importData(jsonString, render) {
     history.sort((a, b) => new Date(b.date) - new Date(a.date));
 
     // Save
-    localStorage.setItem('yahtzeeP', JSON.stringify(players));
-    localStorage.setItem('yahtzeeH', JSON.stringify(history));
-
-    // Update state
+    // Update state and persist
     S.known = players;
     S.history = history;
+    save();
 
     showToast('Imported: ' + newPlayersCount + ' players, ' + newHistoryCount + ' games 📤');
     render();
   } catch (error) {
-    alert('Import failed: ' + error.message);
+    showToast('Import failed: ' + error.message);
   }
 }
 

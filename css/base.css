@@ -17,6 +17,9 @@ body {
   font-weight: var(--font-weight-regular);
   background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-tertiary) 100%);
   color: var(--text);
+  line-height: 1.4;
+  /* Playfair defaults to old-style figures where 0 reads as "o" */
+  font-variant-numeric: lining-nums;
   min-height: 100vh;
   padding-top: env(safe-area-inset-top);
   padding-bottom: env(safe-area-inset-bottom);
@@ -41,10 +44,16 @@ body::before {
   z-index: var(--z-base);
 }
 
+/* Form controls don't inherit font features by default */
+button, input, select, textarea {
+  font-variant-numeric: inherit;
+}
+
 .container {
-  max-width: 600px;
+  max-width: 30rem;
   margin: 0 auto;
-  padding: var(--space-xl) var(--space-md);
+  padding: var(--space-md);
+  padding-bottom: var(--space-xl);
   position: relative;
   z-index: var(--z-elevated);
 }
@@ -54,7 +63,7 @@ h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-display);
   font-weight: var(--font-weight-black);
   color: var(--gold-primary);
-  line-height: 1;
+  line-height: 1.15;
   margin: 0;
 }
 
@@ -151,7 +160,7 @@ h3 {
   }
 
   .container {
-    padding: 48px 32px;
+    padding: var(--space-lg) var(--space-md) var(--space-xl);
   }
 }
 
@@ -162,11 +171,7 @@ h3 {
   }
 
   .container {
-    padding: 60px 40px;
-  }
-
-  .stats {
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    padding: var(--space-xl) var(--space-md);
   }
 }
 

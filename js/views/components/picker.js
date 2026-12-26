@@ -6,6 +6,8 @@
 import { S } from '../../state.js';
 import { modal } from './modal.js';
 
+const CLOSE = 'S.picker=null;R()';
+
 /**
  * Create the score picker modal
  * @returns {string} HTML string or empty if no picker active
@@ -25,6 +27,31 @@ export function picker() {
 }
 
 /**
+ * Shared picker layout
+ */
+function pickerShell(title, subtitle, body) {
+  return modal(`
+    <div class="picker-header">
+      <h3 class="picker-title">${title}</h3>
+      ${subtitle ? `<p class="picker-subtitle">${subtitle}</p>` : ''}
+    </div>
+    ${body}
+  `, CLOSE, 'picker-modal');
+}
+
+/**
+ * Zero / Cancel action row used by lower-section pickers
+ */
+function zeroCancelActions() {
+  return `
+    <div class="picker-actions">
+      <button class="btn-danger" onclick="sel(0)">Zero</button>
+      <button class="btn-secondary" onclick="${CLOSE}">Cancel</button>
+    </div>
+  `;
+}
+
+/**
  * Create upper section picker (count multiplier)
  * @param {Object} config - Picker config
  * @returns {string} HTML string
@@ -32,21 +59,15 @@ export function picker() {
 function upperPicker(config) {
   const buttons = [0, 1, 2, 3, 4, 5].map(n => `
     <button class="picker-btn" onclick="sel(${n * config.v})">
-      <div class="text-2xl font-black text-blue-600">${n * config.v}</div>
-      <div class="text-xs text-gray-500">${n} × ${config.v}</div>
+      <span class="picker-btn-value">${n * config.v}</span>
+      <span class="picker-btn-hint">${n} × ${config.v}</span>
     </button>
   `).join('');
 
-  return modal(`
-    <div class="text-center mb-4">
-      <h3 class="text-xl font-black text-gray-800">${config.name}</h3>
-      <p class="text-blue-600 text-sm mt-1">How many ${config.v}s did you roll?</p>
-    </div>
-    <div class="grid grid-cols-3 gap-2 mb-4">${buttons}</div>
-    <button class="btn btn-gray font-medium py-3 px-4 rounded-xl w-full" onclick="S.picker=null;R()">
-      Cancel
-    </button>
-  `, 'S.picker=null;R()');
+  return pickerShell(config.name, `How many ${config.v}s did you roll?`, `
+    <div class="picker-grid">${buttons}</div>
+    <button class="btn-secondary w-full" onclick="${CLOSE}">Cancel</button>
+  `);
 }
 
 /**
@@ -55,19 +76,13 @@ function upperPicker(config) {
  * @returns {string} HTML string
  */
 function fixedPicker(config) {
-  return modal(`
-    <div class="text-center mb-4">
-      <h3 class="text-xl font-black text-gray-800">${config.name}</h3>
-      <p class="text-sm mt-1" style="visibility:hidden">Spacer</p>
-    </div>
-    <button class="picker-btn p-6 mb-4 w-full" onclick="sel(${config.v})">
-      <div class="text-4xl font-black text-blue-600">${config.v}</div>
+  return pickerShell(config.name, `Worth ${config.v} points`, `
+    <button class="picker-btn picker-btn-hero" onclick="sel(${config.v})">
+      <span class="picker-btn-value">${config.v}</span>
+      <span class="picker-btn-hint">Got it</span>
     </button>
-    <div class="grid grid-cols-2 gap-2">
-      <button class="btn btn-red font-medium py-3 px-4 rounded-xl" onclick="sel(0)">Zero</button>
-      <button class="btn btn-gray font-medium py-3 px-4 rounded-xl" onclick="S.picker=null;R()">Cancel</button>
-    </div>
-  `, 'S.picker=null;R()');
+    ${zeroCancelActions()}
+  `);
 }
 
 /**
@@ -77,26 +92,20 @@ function fixedPicker(config) {
  */
 function sumPicker(config) {
   const quickButtons = [5, 10, 15, 20, 25, 30].map(n => `
-    <button class="picker-btn-purple text-purple-700 font-bold text-sm" onclick="sel(${n})">
-      ${n}
+    <button class="picker-btn" onclick="sel(${n})">
+      <span class="picker-btn-value">${n}</span>
     </button>
   `).join('');
 
-  return modal(`
-    <div class="text-center mb-4">
-      <h3 class="text-xl font-black text-gray-800">${config.name}</h3>
-      <p class="text-purple-600 text-sm mt-1">Sum of all dice (5-30)</p>
+  return pickerShell(config.name, 'Sum of all dice (5–30)', `
+    <div class="picker-custom">
+      <input type="number" id="cust" min="0" max="30" inputmode="numeric"
+             class="input picker-input" placeholder="Enter total"
+             onkeydown="if(event.key==='Enter')subCust()">
+      <button class="btn-primary" onclick="subCust()">OK</button>
     </div>
-    <p class="text-xs text-gray-400 mb-2 text-center">Quick select:</p>
-    <div class="grid grid-cols-6 gap-1 mb-4">${quickButtons}</div>
-    <div class="flex gap-2 mb-4">
-      <input type="number" id="cust" min="5" max="30"
-             class="input flex-1 text-center text-xl font-bold" placeholder="Custom...">
-      <button class="btn btn-purple font-bold py-3 px-4 rounded-xl" onclick="subCust()">✓</button>
-    </div>
-    <div class="grid grid-cols-2 gap-2">
-      <button class="btn btn-red font-medium py-3 px-4 rounded-xl" onclick="sel(0)">Zero</button>
-      <button class="btn btn-gray font-medium py-3 px-4 rounded-xl" onclick="S.picker=null;R()">Cancel</button>
-    </div>
-  `, 'S.picker=null;R()');
+    <p class="picker-label">Quick select</p>
+    <div class="picker-grid">${quickButtons}</div>
+    ${zeroCancelActions()}
+  `);
 }

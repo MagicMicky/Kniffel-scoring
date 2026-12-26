@@ -1,108 +1,123 @@
 /* Leaderboard Components */
 
 .leaderboard-card {
-  background: rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(10px);
-  transition: all 0.2s ease;
+  background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-tertiary) 100%);
+  border: 2px solid var(--border-primary);
+  border-left: 4px solid var(--gold-primary);
+  border-radius: var(--rMd);
+  padding: var(--space-md);
+  margin-bottom: var(--space-sm);
 }
 
-.leaderboard-card:hover {
-  background: rgba(255, 255, 255, 0.15);
-  transform: translateY(-2px);
+.leaderboard-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
 }
+
+.leaderboard-name {
+  font-size: var(--font-size-h3);
+  line-height: 1.3;
+  color: var(--text);
+}
+
+.leaderboard-meta {
+  font-size: var(--font-size-small);
+  color: var(--text-secondary);
+}
+
+.leaderboard-caption {
+  text-align: center;
+  font-size: var(--font-size-small);
+  color: var(--gold-brown);
+  margin-bottom: var(--space-md);
+}
+
+
 
 /* Rank Badge */
 .rank-badge {
-  min-width: 3rem;
+  width: 3rem;
   height: 3rem;
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
+  font-family: var(--font-display);
   font-size: 1.25rem;
-  font-weight: bold;
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: var(--rMd);
-  color: var(--text-light);
+  font-weight: var(--font-weight-bold);
+  background: var(--stat-bg-overlay);
+  border-radius: var(--rSm);
+  color: var(--gold-muted);
 }
 
 .rank-badge.rank-top {
   font-size: 1.5rem;
   background: linear-gradient(135deg, rgba(230, 184, 115, 0.2), rgba(218, 168, 94, 0.2));
-  box-shadow: 0 0 20px var(--focusRing);
 }
 
 /* Stat Pills */
-.stat-pill {
-  background: rgba(255, 255, 255, 0.1);
-  padding: 0.25rem 0.75rem;
-  border-radius: 9999px;
-  color: rgba(255, 255, 255, 0.8);
-  font-weight: 500;
-  white-space: nowrap;
-}
 
-.stat-pill-green {
-  background: rgba(230, 184, 115, 0.2);
-  color: var(--gold-bright);
-}
 
-.stat-pill-blue {
-  background: rgba(212, 165, 116, 0.2);
-  color: var(--gold-primary);
-}
+
+
+
 
 /* Stats Grid */
 .stats-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 0.5rem;
-  margin-top: 0.75rem;
+  gap: var(--space-xs);
+  margin-top: var(--space-sm);
 }
 
 .stat-box {
   text-align: center;
-  padding: 0.5rem;
-  background: rgba(255, 255, 255, 0.05);
+  padding: var(--space-sm) 2px;
+  background: var(--stat-bg-overlay);
   border-radius: var(--rSm);
+  min-width: 0;
 }
 
-.stat-value {
-  font-size: 1.125rem;
-  font-weight: 800;
-  color: white;
+.stat-box .stat-value {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: var(--font-weight-bold);
+  color: var(--gold-pale);
   line-height: 1.2;
 }
 
-.stat-label {
+.stat-box .stat-label {
   font-size: 0.625rem;
-  color: rgba(255, 255, 255, 0.6);
-  margin-top: 0.125rem;
+  color: var(--gold-muted);
+  margin: 2px 0 0;
   text-transform: uppercase;
-  letter-spacing: 0.025em;
+  letter-spacing: 0.5px;
 }
 
 /* Achievements */
 .achievements-row {
   display: flex;
-  gap: 0.5rem;
+  gap: var(--space-xs);
   flex-wrap: wrap;
-  margin-bottom: 0.75rem;
-  padding: 0.75rem;
-  background: rgba(0, 0, 0, 0.2);
-  border-radius: var(--rMd);
+  margin-top: var(--space-sm);
 }
 
 .achievement-badge {
   display: flex;
   align-items: center;
   gap: 0.375rem;
-  padding: 0.375rem 0.625rem;
+  min-height: 2rem;
+  padding: 0.25rem 0.75rem 0.25rem 0.5rem;
   background: linear-gradient(135deg, rgba(230, 184, 115, 0.15), rgba(218, 168, 94, 0.15));
   border: 1px solid rgba(230, 184, 115, 0.3);
   border-radius: 9999px;
+  color: var(--gold-bright);
+  font-family: var(--font-body);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-medium);
   cursor: pointer;
   transition: all 0.2s ease;
-  outline: none;
 }
 
 .achievement-badge:hover,
@@ -113,111 +128,64 @@
 }
 
 .achievement-icon {
-  font-size: 1.125rem;
+  font-size: 1rem;
   line-height: 1;
 }
 
 /* Color Utilities for Stats */
-.text-green-400 {
-  color: var(--gold-bright);
-}
 
-.text-orange-400 {
-  color: var(--gold-primary);
-}
 
-.text-yellow-400 {
-  color: var(--gold-pale);
-}
+
+
+
 
 /* Badge Modal */
-.badge-modal {
-  max-width: 20rem;
-  padding: 2rem;
-}
 
-.badge-modal-icon {
-  font-size: 4rem;
-  line-height: 1;
-  margin-bottom: 1rem;
-  animation: badgeBounce 0.6s ease;
-}
 
-@keyframes badgeBounce {
-  0% {
-    transform: scale(0);
-    opacity: 0;
-  }
-  50% {
-    transform: scale(1.2);
-  }
-  100% {
-    transform: scale(1);
-    opacity: 1;
-  }
-}
+
+
 
 /* Leaderboard Tabs */
 .leaderboard-tabs {
   display: flex;
-  gap: 0.5rem;
-  background: rgba(0, 0, 0, 0.2);
+  gap: var(--space-xs);
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid var(--border-primary);
   border-radius: var(--rMd);
-  padding: 0.375rem;
+  padding: var(--space-xs);
+  margin-bottom: var(--space-sm);
 }
 
 .tab-btn {
   flex: 1;
-  padding: 0.75rem 1rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
   border: none;
   border-radius: var(--rSm);
   background: transparent;
-  color: rgba(255, 255, 255, 0.6);
-  font-size: 0.875rem;
-  font-weight: 600;
+  color: var(--gold-muted);
+  font-family: var(--font-body);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-bold);
   cursor: pointer;
   transition: all 0.2s ease;
-  outline: none;
   text-align: center;
   white-space: nowrap;
 }
 
-.tab-btn:hover {
-  background: rgba(255, 255, 255, 0.05);
-  color: rgba(255, 255, 255, 0.8);
+.tab-count {
+  opacity: 0.7;
+  font-weight: var(--font-weight-medium);
 }
+
+
 
 .tab-btn.active {
   background: linear-gradient(135deg, rgba(230, 184, 115, 0.3), rgba(218, 168, 94, 0.3));
-  color: white;
-  box-shadow: 0 4px 12px var(--focusRing);
+  color: var(--text);
 }
 
 .tab-btn:active {
   transform: scale(0.98);
 }
 
-/* Responsive adjustments */
-@media (max-width: 640px) {
-  .stats-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 0.75rem;
-  }
-
-  .stat-box {
-    padding: 0.75rem;
-  }
-
-  .stat-value {
-    font-size: 1.5rem;
-  }
-
-  .stat-label {
-    font-size: 0.75rem;
-  }
-
-  .tab-btn {
-    font-size: 0.75rem;
-    padding: 0.625rem 0.5rem;
-  }
-}

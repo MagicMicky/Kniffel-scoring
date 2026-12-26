@@ -2,10 +2,39 @@
 
 .dice-area {
   background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-tertiary) 100%);
-  border-radius: var(--rSm);
+  border-radius: var(--rMd);
   padding: var(--space-md);
-  margin-bottom: var(--space-md);
   border: 2px solid var(--border-primary);
+}
+
+/* "Ready to roll?" state */
+.dice-ready {
+  text-align: center;
+}
+
+.dice-ready-title {
+  font-family: var(--font-display);
+  font-size: var(--font-size-h3);
+  font-weight: var(--font-weight-bold);
+  color: var(--text);
+}
+
+.dice-ready-blitz {
+  margin-top: var(--space-xs);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-bold);
+  color: var(--gold-bright);
+}
+
+.dice-hint {
+  font-size: var(--font-size-small);
+  color: var(--text-secondary);
+  text-align: center;
+  margin: var(--space-xs) 0 var(--space-md);
+}
+
+.dice-hint-below {
+  margin: var(--space-sm) 0 0;
 }
 
 /* Decorative dice display */
@@ -21,12 +50,18 @@
   display: flex;
   justify-content: center;
   gap: var(--space-sm);
+  /* room for the HOLD label under held dice */
+  padding-bottom: 1.25rem;
+  margin-bottom: var(--space-sm);
+}
+
+.dice-area .bonus-banner {
   margin-bottom: var(--space-md);
 }
 
 .die {
-  width: 3rem;
-  height: 3rem;
+  width: min(3.5rem, 15vw);
+  height: min(3.5rem, 15vw);
   background: linear-gradient(135deg, var(--bg-tertiary) 0%, var(--bg-secondary) 100%);
   border-radius: var(--rSm);
   border: 2px solid var(--gold-muted);
@@ -37,18 +72,14 @@
   color: var(--gold-bright);
   font-weight: var(--font-weight-black);
   cursor: pointer;
-  transition: all var(--transition-slow);
+  transition: background var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
   position: relative;
   box-shadow: 0 4px 6px rgba(0,0,0,0.4), inset 0 1px 0 rgba(212, 165, 116, 0.1);
   transform: rotate(var(--rotation, 0deg));
   --die-dot-color: #e6b873;
 }
 
-.die:hover {
-  transform: rotate(0deg) scale(1.1);
-  border-color: var(--gold-primary);
-  opacity: 1;
-}
+
 
 .die:active {
   transform: scale(0.95) rotate(0deg);
@@ -57,7 +88,7 @@
 .die.held {
   background: var(--gold-bright);
   color: var(--onLink);
-  border: 3px solid var(--gold-primary);
+  border-color: var(--gold-pale);
   box-shadow: 0 0 16px var(--focusRingStrong);
   --die-dot-color: #1a1512;
 }
@@ -65,10 +96,11 @@
 .die.held::after {
   content: 'HOLD';
   position: absolute;
-  bottom: -1.25rem;
+  top: calc(100% + 0.375rem);
   left: 50%;
   transform: translateX(-50%);
   font-size: 0.625rem;
+  line-height: 1;
   font-weight: var(--font-weight-bold);
   color: var(--gold-primary);
   white-space: nowrap;
@@ -130,9 +162,15 @@
 }
 
 .timer-value {
+  font-family: var(--font-display);
   font-size: 1.5rem;
-  font-weight: 900;
-  color: white;
+  line-height: 1;
+  font-weight: var(--font-weight-bold);
+  color: var(--text);
+}
+
+.timer-value-warning {
+  color: var(--error);
 }
 
 .speed-bonus-badge {
@@ -187,54 +225,6 @@
     opacity: 0.8;
     text-shadow: 0 0 8px var(--focusRingStrong);
   }
-}
-
-/* Blitz Mode Compact Layout */
-.blitz-mode .p-3 {
-  padding: 0.5rem !important;
-}
-
-/* Compact timer - reduce padding and margins */
-.blitz-mode .blitz-timer {
-  margin-bottom: 0.35rem;
-  padding: 0.35rem 0.5rem;
-}
-
-.blitz-mode .timer-header {
-  margin-bottom: 0.15rem;
-}
-
-.blitz-mode .timer-label {
-  font-size: 0.75rem;
-}
-
-.blitz-mode .speed-bonus-badge {
-  font-size: 0.65rem;
-}
-
-.blitz-mode .timer-bar-container {
-  height: 6px;
-}
-
-/* Compact dice area */
-.blitz-mode .dice-area {
-  padding: 0.75rem;
-  margin-bottom: 0.5rem;
-}
-
-/* Reduce spacing between sections */
-.blitz-mode .score-section-card {
-  margin-top: 0.5rem !important;
-  min-height: auto !important; /* Remove min-height to fit content */
-}
-
-.blitz-mode .score-section-card:first-of-type {
-  margin-top: 0 !important;
-}
-
-/* Reduce row padding in score sections */
-.blitz-mode .score-section-card .flex.items-center.justify-between {
-  padding: 0.5rem 1rem !important;
 }
 
 /* ========================================

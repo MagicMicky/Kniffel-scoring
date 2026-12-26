@@ -6,9 +6,9 @@
   box-shadow: var(--shadowMd), var(--innerHighlight);
   overflow: hidden;
   border: 2px solid var(--border-primary);
-  padding: var(--space-lg);
+  padding: var(--card-pad);
   position: relative;
-  transition: all var(--transition-normal);
+  transition: border-color var(--transition-normal);
 }
 
 /* Single top accent line */
@@ -16,8 +16,8 @@
   content: '';
   position: absolute;
   top: 0;
-  left: var(--space-lg);
-  right: var(--space-lg);
+  left: var(--card-pad);
+  right: var(--card-pad);
   height: 2px;
   background: linear-gradient(
     90deg,
@@ -41,40 +41,37 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: var(--space-sm);
-  margin: var(--space-lg) 0;
+  margin: 0 0 var(--space-sm);
 }
 
 .stat {
   background: var(--stat-bg-overlay);
   border: 1px solid var(--border-subtle);
   border-radius: var(--rSm);
-  padding: var(--space-md);
+  padding: var(--space-sm);
   text-align: center;
-  transition: all var(--transition-normal);
+  min-width: 0;
 }
 
-.stat:hover {
-  background: var(--hover-bg);
-  border-color: var(--border-subtle);
-  transform: translateY(-2px);
-}
+
 
 .stat-label {
   font-size: var(--font-size-tiny);
   text-transform: uppercase;
   letter-spacing: 1px;
-  color: var(--gold-brown);
-  margin-bottom: var(--space-xs);
+  color: var(--gold-muted);
+  margin-bottom: 2px;
   font-weight: var(--font-weight-medium);
   font-family: var(--font-body);
+  white-space: nowrap;
 }
 
 .stat-value {
-  font-size: var(--font-size-number-md);
+  font-size: var(--font-size-number-sm);
   font-weight: var(--font-weight-bold);
-  color: var(--gold-primary);
+  color: var(--gold-pale);
   font-family: var(--font-display);
-  letter-spacing: var(--letter-spacing-normal);
+  line-height: 1.2;
 }
 
 /* Accent line divider */
@@ -86,26 +83,27 @@
     var(--gold-primary) 50%,
     transparent 100%
   );
-  margin: var(--space-xl) 0;
+  margin: var(--space-md) 0;
   opacity: 0.3;
 }
 
 /* Session info card */
 .session-info {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: var(--space-md) var(--space-md);
+  align-items: baseline;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
   background: var(--card-bg-overlay);
   border: 1px solid var(--border-subtle);
   border-radius: var(--rSm);
-  margin-top: var(--space-lg);
+  margin-top: var(--space-md);
   font-size: var(--font-size-small);
 }
 
 .session-label {
-  color: var(--gold-brown);
+  color: var(--gold-muted);
   font-weight: var(--font-weight-medium);
+  white-space: nowrap;
 }
 
 .session-value {
@@ -177,10 +175,10 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: var(--space-md) var(--space-lg);
+  padding: var(--space-sm) var(--card-pad);
   background: linear-gradient(135deg, rgba(212, 165, 116, 0.12) 0%, rgba(212, 165, 116, 0.06) 100%);
   border-bottom: 2px solid var(--border-primary);
-  margin: calc(var(--space-lg) * -1) calc(var(--space-lg) * -1) var(--space-md);
+  margin: calc(var(--card-pad) * -1) calc(var(--card-pad) * -1) 0;
 }
 
 .score-section-header h2 {
@@ -198,7 +196,6 @@
   font-weight: var(--font-weight-bold);
   color: var(--text-secondary);
   font-family: var(--font-display);
-  letter-spacing: var(--letter-spacing-normal);
 }
 
 .score-section-header .section-progress.complete {
@@ -210,17 +207,26 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: var(--space-md) var(--space-lg);
+  gap: var(--space-sm);
+  min-height: 3.5rem;
+  padding: var(--space-sm) var(--card-pad);
   background: rgba(212, 165, 116, 0.05);
   border-top: 2px solid var(--border-primary);
-  margin: var(--space-md) calc(var(--space-lg) * -1) calc(var(--space-lg) * -1);
+  margin: 0 calc(var(--card-pad) * -1) calc(var(--card-pad) * -1);
 }
 
 .score-section-footer .label {
   color: var(--text-secondary);
-  font-size: var(--font-size-body);
+  font-size: var(--font-size-tiny);
   font-weight: var(--font-weight-bold);
   font-family: var(--font-body);
+}
+
+.score-section-footer .label-note {
+  display: block;
+  font-size: var(--font-size-tiny);
+  color: var(--gold-brown);
+  margin-top: 2px;
 }
 
 .score-section-footer .value {
@@ -228,7 +234,7 @@
   font-size: var(--font-size-number-sm);
   font-weight: var(--font-weight-bold);
   font-family: var(--font-display);
-  letter-spacing: var(--letter-spacing-normal);
+  line-height: 1;
 }
 
 .score-section-footer .value.achieved {
@@ -236,27 +242,33 @@
 }
 
 .score-section-footer .value.not-achieved {
-  color: var(--muted);
+  color: var(--gold-brown);
 }
 
 /* Game header components */
 .game-header {
   background: var(--bg-secondary);
-  border-bottom: 2px solid var(--border-primary);
-  padding: var(--space-sm) var(--space-md);
-  position: sticky;
-  top: 0;
-  z-index: var(--z-modal);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  border-bottom: 1px solid var(--border-primary);
+  padding: var(--space-xs) var(--space-md);
 }
 
 .game-header-content {
   max-width: 28rem;
   margin: 0 auto;
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  gap: var(--space-md);
+  gap: var(--space-sm);
+  min-height: 2.75rem;
+}
+
+.game-header-content > :first-child {
+  justify-self: start;
+  padding-left: 0;
+}
+
+.game-header-content > :last-child {
+  justify-self: end;
 }
 
 .game-header h1 {
@@ -276,10 +288,9 @@
   background: linear-gradient(135deg, rgba(212, 165, 116, 0.2) 0%, rgba(212, 165, 116, 0.1) 100%);
   border: 2px solid var(--gold-primary);
   border-radius: var(--rMd);
-  padding: var(--space-lg);
+  padding: var(--space-md);
   text-align: center;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(212, 165, 116, 0.1);
-  margin: var(--space-lg) 0;
+  box-shadow: var(--shadowMd), var(--innerHighlight);
 }
 
 .total-card .label {
@@ -293,21 +304,323 @@
 }
 
 .total-card .value {
-  font-size: var(--font-size-number-xl);
+  font-size: 3rem;
   font-weight: var(--font-weight-black);
   color: var(--gold-primary);
   font-family: var(--font-display);
-  letter-spacing: var(--letter-spacing-tight);
-  line-height: 1;
+  line-height: 1.1;
 }
 
 .total-card .breakdown {
   display: flex;
   justify-content: center;
-  gap: var(--space-lg);
-  margin-top: var(--space-md);
+  gap: var(--space-md);
+  margin-top: var(--space-xs);
   font-size: var(--font-size-small);
   color: var(--muted);
   font-family: var(--font-body);
 }
 
+
+/* ========================================
+   GAME LAYOUT
+   ======================================== */
+.game-content {
+  max-width: 28rem;
+  margin: 0 auto;
+  padding: var(--space-md);
+  padding-bottom: var(--space-xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.game-header-content .btn-text,
+.game-header-content .btn-sm {
+  min-height: 2.25rem;
+  padding: 0.5rem 1rem;
+}
+
+.game-header-spacer {
+  width: 1px;
+}
+
+/* Bonus banner (Yahtzee bonus claimed / rolled) */
+.bonus-banner {
+  padding: var(--space-md);
+  text-align: center;
+  border-radius: var(--rMd);
+  border: 2px solid var(--gold-primary);
+  background: linear-gradient(135deg, rgba(230, 184, 115, 0.25) 0%, rgba(218, 168, 94, 0.15) 100%);
+  box-shadow: 0 4px 20px var(--focusRing);
+}
+
+.bonus-banner-title {
+  font-size: 1.125rem;
+  font-weight: var(--font-weight-bold);
+  color: var(--gold-bright);
+}
+
+.bonus-banner-text {
+  font-size: var(--font-size-body);
+  color: var(--text);
+  font-weight: var(--font-weight-medium);
+  margin-top: 2px;
+}
+
+.bonus-banner-note {
+  font-size: var(--font-size-small);
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+/* ========================================
+   HISTORY REVIEW
+   ======================================== */
+.review-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  font-size: var(--font-size-small);
+  color: var(--text-secondary);
+}
+
+.review-player {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  scroll-margin-top: 5rem;
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.review-player-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding-left: var(--space-sm);
+  border-left: 4px solid var(--gold-primary);
+}
+
+.review-player-name {
+  font-size: var(--font-size-h3);
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.review-player-total {
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-bold);
+  font-size: var(--font-size-h3);
+  color: var(--gold-pale);
+}
+
+/* ========================================
+   STANDINGS
+   ======================================== */
+.standing-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-xs) 0;
+}
+
+.standing-row + .standing-row {
+  margin-top: var(--space-xs);
+}
+
+.standing-row-hidden {
+  visibility: hidden;
+}
+
+.standing-medal {
+  width: 2rem;
+  text-align: center;
+  font-size: 1.5rem;
+  line-height: 1;
+  font-weight: var(--font-weight-bold);
+  color: var(--gold-brown);
+  flex-shrink: 0;
+}
+
+.standing-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.standing-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-xs);
+}
+
+.standing-name {
+  font-weight: var(--font-weight-bold);
+  color: var(--text);
+  min-width: 0;
+}
+
+.standing-score {
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-bold);
+  font-size: 1.25rem;
+  line-height: 1;
+  color: var(--gold-pale);
+}
+
+.standing-track {
+  height: 0.5rem;
+  border-radius: var(--rPill);
+  background: rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+}
+
+.standing-fill {
+  height: 100%;
+  border-radius: var(--rPill);
+}
+
+.standing-row-winner .standing-name,
+.standing-row-winner .standing-score {
+  color: var(--gold-bright);
+}
+
+/* ========================================
+   END SCREEN
+   ======================================== */
+.end-screen {
+  min-height: 100vh;
+  position: relative;
+  overflow: hidden;
+}
+
+.end-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: var(--z-elevated);
+}
+
+.end-content {
+  position: relative;
+  z-index: var(--z-overlay);
+  max-width: 28rem;
+  margin: 0 auto;
+  padding: var(--space-md);
+  padding-bottom: var(--space-xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.end-hero {
+  text-align: center;
+  min-height: 11rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  padding: var(--space-md) 0;
+}
+
+.end-eyebrow {
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-bold);
+  text-transform: uppercase;
+  letter-spacing: var(--letter-spacing-wider);
+  color: var(--gold-muted);
+}
+
+.end-winner {
+  font-size: clamp(2rem, 11vw, 3.25rem);
+  line-height: 1.1;
+  color: var(--gold-bright);
+  overflow-wrap: anywhere;
+  text-shadow: 0 2px 24px rgba(230, 184, 115, 0.35);
+}
+
+.end-winner-tie {
+  font-size: clamp(1.5rem, 8vw, 2.25rem);
+}
+
+.end-hint {
+  font-size: var(--font-size-small);
+  color: var(--text-secondary);
+}
+
+/* Dice distribution (fun stats) */
+.dist-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-sm);
+}
+
+.dist-face {
+  width: 1.75rem;
+  height: 1.75rem;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--rSm);
+  border: 1px solid var(--gold-brown);
+  color: var(--gold-muted);
+  font-weight: var(--font-weight-bold);
+  font-size: var(--font-size-small);
+}
+
+.dist-track {
+  flex: 1;
+  height: 0.5rem;
+  border-radius: var(--rPill);
+  background: rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+}
+
+.dist-fill {
+  height: 100%;
+  border-radius: var(--rPill);
+  background: var(--gold-brown);
+}
+
+.dist-row-top .dist-fill {
+  background: var(--gold-bright);
+}
+
+.dist-row-top .dist-face {
+  background: var(--gold-bright);
+  border-color: var(--gold-bright);
+  color: var(--onAccent);
+}
+
+.dist-count {
+  width: 5rem;
+  text-align: right;
+  font-size: var(--font-size-small);
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.dist-pct {
+  color: var(--gold-brown);
+}
+
+.dist-summary {
+  margin-top: var(--space-md);
+  font-size: var(--font-size-small);
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.dist-summary strong {
+  color: var(--gold-bright);
+}

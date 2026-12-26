@@ -9,7 +9,7 @@ import { S } from '../state.js';
  * Register service worker and set up update handling
  */
 export function initPWA() {
-  if (!('serviceWorker' in navigator)) return;
+  if (!('serviceWorker' in navigator) || !navigator.serviceWorker) return;
 
   let refreshing = false;
 

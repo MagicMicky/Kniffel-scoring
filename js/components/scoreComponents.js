@@ -56,12 +56,12 @@ export function ScoreRow({
 
   // Speed bonus indicator
   const speedBonusHtml = speedBonus
-    ? `<span class="speed-bonus">+${speedBonus.amount} ${speedBonus.text}</span>`
+    ? `<span class="speed-bonus">${speedBonus.amount ? '+' + speedBonus.amount + ' ' : ''}${speedBonus.text}</span>`
     : '';
 
   // Clear button (only show when filled and allowed)
   const clearBtnHtml = hasScore && showClear && onClear
-    ? `<button class="clear-btn" onclick="${onClear}">✕</button>`
+    ? `<button class="clear-btn" aria-label="Clear score" onclick="${onClear}">✕</button>`
     : '';
 
   // Score button

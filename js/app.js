@@ -7,7 +7,7 @@ import { S, resetDiceState, resetGameState } from './state.js';
 import { COLORS, UPPER, LOWER, BLITZ_TIMER_DURATION, BLITZ_SPEED_BONUS_POINTS, shouldAwardSpeedBonus } from './constants.js';
 import { upTot, upBonus, loTot, grand, calcScore, getPossibleScores } from './utils/scoring.js';
 import { save, saveCurrentGame, clearSavedGame, empty, isGameComplete, createGameRecord, ensureSpeedBonuses } from './utils/storage.js';
-import { color, vibrate } from './utils/helpers.js';
+import { color, vibrate, escapeHtml } from './utils/helpers.js';
 import { rollDice as rollDiceService, toggleHold as toggleHoldService, resetDiceForTurn, startTurn as startTurnService, setupShakeDetection, dieFace, stopBlitzTimer } from './services/dice.js';
 import { showToast } from './services/toast.js';
 import { showFireworks, startFireworksCanvas } from './services/fireworks.js';
@@ -19,6 +19,7 @@ import { gameView } from './views/game.js';
 import { historyListView, historyDetailView } from './views/history.js';
 import { endScreenView, animateReveal, skipReveal as skipRevealFn } from './views/endScreen.js';
 import { leaderboardView } from './views/leaderboard.js';
+import { confirmDialog } from './views/components/modal.js';
 
 // ============================================
 // RENDER FUNCTION
@@ -66,7 +67,10 @@ function R() {
 
     // Handle carousel scroll position
     const newCarousel = document.getElementById('playerCarousel');
-    if (newCarousel) {
+    if (newCarousel && !carousel) {
+      // Entering the game view: jump straight to the active player
+      scrollCarouselToActivePlayer(newCarousel, 'auto');
+    } else if (newCarousel) {
       // Always restore scroll position immediately first (prevents jump to 0)
       newCarousel.scrollLeft = savedCarouselScroll;
 
@@ -84,6 +88,11 @@ function R() {
     lastRenderedPlayer = S.cur;
   }
 
+  // App-level confirm dialog (rendered on top of any view)
+  if (S.confirm) {
+    app.insertAdjacentHTML('beforeend', confirmDialog());
+  }
+
   updateThemeColor();
 }
 
@@ -91,7 +100,7 @@ function R() {
  * Scroll the carousel to show the active player card with smooth animation
  * @param {HTMLElement} [carousel] - Optional carousel element (avoids re-query)
  */
-function scrollCarouselToActivePlayer(carousel) {
+function scrollCarouselToActivePlayer(carousel, behavior = 'smooth') {
   const el = carousel || document.getElementById('playerCarousel');
   if (!el) return;
 
@@ -99,11 +108,11 @@ function scrollCarouselToActivePlayer(carousel) {
   if (!activeCard) return;
 
   // Calculate target scroll position (align card to start with padding)
-  const targetScroll = activeCard.offsetLeft - 12; // 12px = 0.75rem padding
+  const targetScroll = activeCard.offsetLeft - el.offsetLeft - 20; // 20px = carousel side padding
 
   el.scrollTo({
     left: Math.max(0, targetScroll),
-    behavior: 'smooth'
+    behavior
   });
 }
 
@@ -115,6 +124,29 @@ window.save = save;
 // ============================================
 // GLOBAL FUNCTIONS FOR ONCLICK HANDLERS
 // ============================================
+
+// In-app confirm dialog (window.confirm is unavailable in some embedded contexts)
+let confirmAction = null;
+
+function askConfirm(options, action) {
+  confirmAction = action;
+  S.confirm = options;
+  R();
+}
+
+window.confirmYes = () => {
+  const action = confirmAction;
+  confirmAction = null;
+  S.confirm = null;
+  if (action) action();
+  R();
+};
+
+window.confirmNo = () => {
+  confirmAction = null;
+  S.confirm = null;
+  R();
+};
 
 // Navigation
 window.navigateTo = (view) => navigateToRouter(view);
@@ -192,20 +224,32 @@ window.ren = (id, name) => {
 };
 
 window.del = (id) => {
-  if (confirm('Delete player?')) {
+  const player = S.known.find(x => x.id === id);
+  if (!player) return;
+  askConfirm({
+    icon: '🗑️',
+    title: 'Delete player?',
+    message: `${escapeHtml(player.name)} will be removed from the player list. Past games stay in the history.`,
+    confirmText: 'Delete',
+    danger: true
+  }, () => {
     S.known = S.known.filter(x => x.id !== id);
     S.game = S.game.filter(x => x.id !== id);
     save();
-    R();
-  }
+  });
 };
 
 window.delH = (id) => {
-  if (confirm('Delete game?')) {
+  askConfirm({
+    icon: '🗑️',
+    title: 'Delete game?',
+    message: 'This game will be removed from the history and the leaderboard.',
+    confirmText: 'Delete',
+    danger: true
+  }, () => {
     S.history = S.history.filter(x => x.id !== id);
     save();
-    R();
-  }
+  });
 };
 
 window.updateGameMode = (gameId, mode, isBlitzMode) => {
@@ -300,12 +344,17 @@ window.resumeGame = () => {
 };
 
 window.discardSaved = () => {
-  if (confirm('Discard saved game?')) {
+  askConfirm({
+    icon: '🗑️',
+    title: 'Discard paused game?',
+    message: 'The scores entered so far will be lost.',
+    confirmText: 'Discard',
+    danger: true
+  }, () => {
     clearSavedGame();
     S.game = [];
     S.cur = 0;
-    R();
-  }
+  });
 };
 
 window.pauseG = () => {
@@ -316,7 +365,9 @@ window.pauseG = () => {
   saveCurrentGame();
   S.game = [];
   S.cur = 0;
-  showToast('Game paused & saved! ⏸️');
+  S.isBlitzMode = false;
+  S.blitzCategories = [];
+  showToast('Game paused and saved');
   navigateToRouter('setup');
 };
 
@@ -340,9 +391,11 @@ window.confirmFinish = () => {
 
 window.confirmEarlyFinish = () => {
   // Fill remaining null scores with 0
+  // (in blitz mode only the drawn categories are part of the game)
+  const inPlay = S.isBlitzMode && S.blitzCategories.length > 0 ? S.blitzCategories : null;
   S.game.forEach(p => {
     Object.keys(p.scores).forEach(k => {
-      if (k !== 'bonus' && p.scores[k] === null) {
+      if (k !== 'bonus' && p.scores[k] === null && (!inPlay || inPlay.includes(k))) {
         p.scores[k] = 0;
       }
     });
@@ -362,6 +415,8 @@ window.saveAndExit = () => {
   clearSavedGame();
   S.game = [];
   S.cur = 0;
+  S.isBlitzMode = false;
+  S.blitzCategories = [];
   navigateToRouter('setup');
 };
 

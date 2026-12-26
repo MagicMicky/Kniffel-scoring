@@ -31,7 +31,7 @@ export function setupView() {
   const resumeButton = S.savedGame ? resumeGameSection() : '';
 
   return `
-    <div class="container container-fullheight p-md">
+    <div class="container container-fullheight">
       ${hamburgerButton()}
       ${sideMenu()}
       ${PageHeader({
@@ -41,10 +41,10 @@ export function setupView() {
       })}
       ${savedGameBanner()}
       ${resumeButton}
-      <div class="card mb-lg">
+      <div class="card mb-md">
         <div class="flex justify-between items-center mb-md">
           <h2 class="card-title">Select Players</h2>
-          ${Button({ icon: '⚙️', variant: 'icon', onClick: 'S.mgr=true;R()' })}
+          ${Button({ text: 'Manage', variant: 'secondary', size: 'sm', onClick: 'S.mgr=true;R()' })}
         </div>
         <div class="space-y-2">${playerList}</div>
         ${playOrder}
@@ -62,7 +62,7 @@ export function setupView() {
 function noPlayersMessage() {
   return `
     <div class="no-players-msg">
-      <p class="mb-md">No players yet!</p>
+      <p class="mb-md">Add the people you play with to get started.</p>
       ${Button({ text: '+ Add Players', variant: 'secondary', onClick: 'S.mgr=true;R()' })}
     </div>
   `;
@@ -99,7 +99,7 @@ function playerSelectionList() {
         <div class="color-dot" style="background:${playerColor}"></div>
         <span class="flex-1 font-medium player-name-text">${escapeHtml(p.name)}</span>
         ${orderButtons}
-        <button class="btn-icon-sm" style="font-size:0.75rem"
+        <button class="btn-icon-sm" aria-label="Statistics"
                 onclick="event.stopPropagation();S.stats=S.known.find(x=>x.id===${p.id});R()">📊</button>
       </div>
     `;
@@ -133,7 +133,7 @@ function savedGameBanner() {
  */
 function resumeGameSection() {
   return `
-    <div class="grid grid-cols-2 gap-2 mb-md">
+    <div class="grid grid-cols-2 gap-3 mb-md">
       ${Button({ text: 'Discard', icon: '🗑️', variant: 'secondary', onClick: 'discardSaved()' })}
       ${Button({ text: 'Resume', icon: '▶️', variant: 'primary', onClick: 'resumeGame()' })}
     </div>
@@ -146,44 +146,49 @@ function resumeGameSection() {
 function gameModeButtons() {
   const disabled = S.game.length === 0 ? 'disabled' : '';
   const isExpanded = S.virtualDiceExpanded;
-  const expandIcon = isExpanded ? '▲' : '▼';
+  const hint = S.game.length === 0
+    ? '<p class="mode-select-hint">Select at least one player to start</p>'
+    : '';
 
   return `
+    ${hint}
     <div class="mode-select-container">
       <button class="game-mode-btn" onclick="startGameWithMode('score')" ${disabled}>
         <div class="icon">🎲</div>
         <div class="title">Physical Dice</div>
-        <div class="desc">Roll real dice • Enter scores</div>
+        <div class="desc">Roll real dice, enter scores</div>
       </button>
 
-      <div class="expandable-mode-container">
-        <button class="game-mode-btn expandable-header ${isExpanded ? 'expanded' : ''}"
+      <button class="game-mode-btn" onclick="startGameWithMode('play', false)" ${disabled}>
+        <div class="icon">📱</div>
+        <div class="title">Virtual Dice</div>
+        <div class="desc">Roll on phone, auto-scoring</div>
+      </button>
+
+      <button class="expand-toggle ${isExpanded ? 'expanded' : ''}"
+              aria-expanded="${isExpanded}"
+              onclick="toggleVirtualDiceExpanded()">
+        <span>Virtual dice variants</span><span class="expand-icon">▼</span>
+      </button>
+
+      <div class="expandable-content ${isExpanded ? 'expanded' : ''}">
+        <button class="mode-variant-btn"
                 onclick="startGameWithMode('play', false)" ${disabled}>
-          <div class="icon">📱</div>
-          <div class="title">Virtual Dice</div>
-          <div class="desc">Roll on phone • Auto-scoring</div>
-          <span class="expand-icon" onclick="event.stopPropagation();toggleVirtualDiceExpanded()">${expandIcon}</span>
+          <div class="variant-icon">📱</div>
+          <div class="variant-info">
+            <div class="variant-title">Standard Game</div>
+            <div class="variant-desc">3 rolls • All 13 categories</div>
+          </div>
         </button>
 
-        <div class="expandable-content ${isExpanded ? 'expanded' : ''}">
-          <button class="mode-variant-btn"
-                  onclick="startGameWithMode('play', false)" ${disabled}>
-            <div class="variant-icon">📱</div>
-            <div class="variant-info">
-              <div class="variant-title">Standard Game</div>
-              <div class="variant-desc">3 rolls • All 13 categories</div>
-            </div>
-          </button>
-
-          <button class="mode-variant-btn"
-                  onclick="startGameWithMode('play', true)" ${disabled}>
-            <div class="variant-icon">⚡</div>
-            <div class="variant-info">
-              <div class="variant-title">Blitz Mode</div>
-              <div class="variant-desc">2 rolls • 6 categories • 15s timer</div>
-            </div>
-          </button>
-        </div>
+        <button class="mode-variant-btn"
+                onclick="startGameWithMode('play', true)" ${disabled}>
+          <div class="variant-icon">⚡</div>
+          <div class="variant-info">
+            <div class="variant-title">Blitz Mode</div>
+            <div class="variant-desc">2 rolls • 6 categories • 15s timer</div>
+          </div>
+        </button>
       </div>
     </div>
   `;
@@ -194,22 +199,23 @@ function gameModeButtons() {
  */
 function managerModal() {
   const playerList = S.known.map((p, i) => `
-    <div class="player-row">
+    <div class="manager-row">
       <div class="color-dot" style="background:${COLORS[i % COLORS.length]}"></div>
-      <input type="text" class="input input-compact flex-1" value="${escapeHtml(p.name)}" onchange="ren(${p.id},this.value)">
-      ${Button({ text: 'Delete', variant: 'danger', size: 'sm', onClick: `del(${p.id})` })}
+      <input type="text" class="input input-compact flex-1" value="${escapeHtml(p.name)}"
+             aria-label="Player name" onchange="ren(${p.id},this.value)">
+      <button class="btn-icon btn-icon-danger" aria-label="Delete ${escapeHtml(p.name)}" onclick="del(${p.id})">🗑️</button>
     </div>
   `).join('');
 
   return modal(`
-    <h2 class="modal-title">👥 Manage Players</h2>
-    <div class="space-y-2 mb-md">${playerList}</div>
-    <div class="player-row mb-md">
-      <input type="text" id="np" class="input input-compact flex-1" placeholder="New player..."
-             onkeypress="if(event.key==='Enter')addP()">
+    <h2 class="modal-title">Manage Players</h2>
+    ${S.known.length ? `<div class="manager-list">${playerList}</div>` : ''}
+    <div class="manager-row manager-add">
+      <input type="text" id="np" class="input input-compact flex-1" placeholder="New player name" maxlength="24"
+             onkeydown="if(event.key==='Enter')addP()">
       ${Button({ text: 'Add', variant: 'primary', size: 'sm', onClick: 'addP()' })}
     </div>
-    ${Button({ text: 'Done', variant: 'primary', className: 'w-full', onClick: 'S.mgr=false;save();R()' })}
+    ${Button({ text: 'Done', variant: 'secondary', className: 'w-full', onClick: 'S.mgr=false;save();R()' })}
   `, 'S.mgr=false;save();R()');
 }
 
@@ -226,41 +232,34 @@ function statsModal() {
   }).length;
   const highScore = results.length ? Math.max(...results.map(r => r.total)) : 0;
   const avgScore = results.length ? Math.round(results.reduce((a, r) => a + r.total, 0) / results.length) : 0;
-  const yahtzees = results.reduce((a, r) => a + (r.scores.yahtzee === 50 ? 1 : 0) + (r.scores.bonus / 100), 0);
+  const yahtzees = results.reduce((a, r) => a + (r.scores.yahtzee === 50 ? 1 : 0) + ((r.scores.bonus || 0) / 100), 0);
+
+  const stat = (label, value) => `
+    <div class="stat">
+      <div class="stat-label">${label}</div>
+      <div class="stat-value">${value}</div>
+    </div>`;
 
   const statsContent = results.length === 0
-    ? '<p class="text-center text-secondary p-lg">No games yet</p>'
+    ? '<p class="modal-text text-center mb-md">No finished games yet</p>'
     : `
       <div class="stats">
-        <div class="stat">
-          <div class="stat-label">Games</div>
-          <div class="stat-value">${results.length}</div>
-        </div>
-        <div class="stat">
-          <div class="stat-label">Wins</div>
-          <div class="stat-value">${wins}</div>
-        </div>
-        <div class="stat">
-          <div class="stat-label">High Score</div>
-          <div class="stat-value">${highScore}</div>
-        </div>
+        ${stat('Games', results.length)}
+        ${stat('Wins', wins)}
+        ${stat('Yahtzees', yahtzees)}
       </div>
       <div class="stats stats-grid-2col">
-        <div class="stat">
-          <div class="stat-label">Average</div>
-          <div class="stat-value">${avgScore}</div>
-        </div>
-        <div class="stat">
-          <div class="stat-label">Yahtzees</div>
-          <div class="stat-value">🎲 ${yahtzees}</div>
-        </div>
+        ${stat('High Score', highScore)}
+        ${stat('Average', avgScore)}
       </div>
     `;
 
   return modal(`
-    <h2 class="modal-title font-display">${escapeHtml(p.name)}</h2>
-    <p class="modal-subtitle">Statistics</p>
+    <div class="modal-hero">
+      <h2 class="modal-title font-display truncate">${escapeHtml(p.name)}</h2>
+      <p class="modal-text">Statistics</p>
+    </div>
     ${statsContent}
-    ${Button({ text: 'Close', variant: 'secondary', className: 'w-full mt-lg', onClick: 'S.stats=null;R()' })}
+    ${Button({ text: 'Close', variant: 'secondary', className: 'w-full', onClick: 'S.stats=null;R()' })}
   `, 'S.stats=null;R()');
 }

@@ -5,22 +5,18 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: var(--space-md) var(--space-lg);
-  border-bottom: 1px solid var(--border-accent);
-  transition: all var(--transition-normal);
-  position: relative;
-  margin: 0 calc(var(--space-lg) * -1);
+  min-height: 3.75rem;
+  padding: var(--space-xs) var(--card-pad);
+  border-bottom: 1px solid var(--border-subtle);
+  margin: 0 calc(var(--card-pad) * -1);
   gap: var(--space-md);
 }
 
 .score-row-readonly {
-  padding: var(--space-md) var(--space-lg);
+  min-height: 3rem;
 }
 
-.score-row:hover {
-  padding-left: calc(var(--space-lg) + var(--space-sm));
-  border-left: 3px solid var(--gold-primary);
-}
+
 
 .score-row:last-child {
   border-bottom: none;
@@ -28,55 +24,64 @@
 
 /* Label and value styling for score rows */
 .score-row .label {
-  color: var(--text-secondary);
+  color: var(--text);
   font-size: var(--font-size-body);
   font-weight: var(--font-weight-medium);
   font-family: var(--font-body);
+  text-transform: none;
+  letter-spacing: 0;
 }
 
 .score-row .value {
   color: var(--gold-pale);
-  font-size: var(--font-size-number-lg);
+  font-size: 1.25rem;
   font-weight: var(--font-weight-bold);
   font-family: var(--font-display);
-  letter-spacing: var(--letter-spacing-normal);
-  min-width: 4rem;
+  min-width: 3rem;
   text-align: right;
 }
 
 /* Score buttons */
 .score-btn {
-  min-width: 4rem;
-  padding: 0.5rem 1rem;
+  min-width: 4.25rem;
+  min-height: 2.75rem;
+  padding: 0.375rem 0.75rem;
   border-radius: var(--rSm);
   font-weight: var(--font-weight-bold);
-  font-size: 1.125rem;
-  border: none;
+  font-size: 1.25rem;
+  line-height: 1;
+  border: 2px solid transparent;
   cursor: pointer;
-  transition: all var(--transition-normal);
+  transition: all var(--transition-fast);
   font-family: var(--font-display);
-  letter-spacing: var(--letter-spacing-normal);
 }
 
 .score-btn:active { transform: scale(0.95); }
-.score-btn:hover { opacity: 0.9; }
+
 
 .score-filled-blue {
   background-color: rgba(212, 165, 116, 0.15);
   color: var(--gold-bright);
-  border: 1px solid var(--gold-bright);
+  border-color: var(--gold-bright);
 }
 
 .score-filled-purple {
-  background-color: var(--stat-bg-overlay);
-  color: var(--gold-primary);
-  border: 1px solid var(--gold-primary);
+  background-color: rgba(212, 165, 116, 0.15);
+  color: var(--gold-bright);
+  border-color: var(--gold-bright);
 }
 
 .score-empty {
   background-color: transparent;
-  color: var(--muted);
-  border: 2px dashed var(--border);
+  color: var(--gold-brown);
+  border: 2px dashed var(--gold-brown);
+  font-family: var(--font-body);
+}
+
+.score-empty:disabled {
+  border-color: var(--border);
+  color: var(--border);
+  cursor: default;
 }
 
 .score-empty:hover {
@@ -84,94 +89,125 @@
   border-color: var(--border-subtle);
 }
 
-/* Picker buttons */
+/* ========================================
+   SCORE PICKER (Score Mode)
+   ======================================== */
+.picker-header {
+  text-align: center;
+  margin-bottom: var(--space-md);
+}
+
+.picker-title {
+  font-size: var(--font-size-h3);
+  line-height: 1.2;
+}
+
+.picker-subtitle {
+  margin-top: var(--space-xs);
+  font-size: var(--font-size-small);
+  color: var(--text-secondary);
+}
+
+.picker-label {
+  font-size: var(--font-size-tiny);
+  font-weight: var(--font-weight-bold);
+  text-transform: uppercase;
+  letter-spacing: var(--letter-spacing-wide);
+  color: var(--gold-brown);
+  margin-bottom: var(--space-xs);
+}
+
+.picker-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-sm);
+  margin-bottom: var(--space-md);
+}
+
 .picker-btn {
-  background-color: transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 3.75rem;
+  width: 100%;
+  background-color: var(--stat-bg-overlay);
   border: 2px solid var(--border);
   border-radius: var(--rSm);
-  padding: 0.75rem;
+  padding: var(--space-sm);
   cursor: pointer;
-  transition: all var(--transition-normal);
+  transition: all var(--transition-fast);
   font-family: var(--font-body);
   color: var(--text);
 }
 
 .picker-btn:hover {
-  background-color: var(--hover-bg);
-  border-color: var(--border-subtle);
-}
-.picker-btn:active {
-  background-color: var(--active-bg);
-  transform: scale(0.95);
+  border-color: var(--gold-brown);
 }
 
-.picker-btn-green {
-  background-color: rgba(212, 165, 116, 0.12);
-  border: 2px solid var(--gold-bright);
-  border-radius: var(--rSm);
-  cursor: pointer;
-  transition: all var(--transition-normal);
-  font-family: var(--font-body);
+.picker-btn:active {
+  background-color: var(--active-bg);
+  border-color: var(--gold-primary);
+  transform: scale(0.96);
+}
+
+.picker-btn-value {
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-bold);
+  font-size: 1.5rem;
+  line-height: 1;
   color: var(--gold-bright);
 }
 
-.picker-btn-green:hover {
-  background-color: rgba(212, 165, 116, 0.2);
-}
-.picker-btn-green:active {
-  background-color: rgba(212, 165, 116, 0.3);
-  transform: scale(0.95);
+.picker-btn-hint {
+  font-size: var(--font-size-tiny);
+  color: var(--gold-muted);
 }
 
-.picker-btn-red {
-  background-color: rgba(230, 115, 115, 0.12);
-  border: 2px solid var(--error);
-  border-radius: var(--rSm);
-  cursor: pointer;
-  transition: all var(--transition-normal);
-  font-family: var(--font-body);
-  color: var(--error);
+.picker-btn-hero {
+  min-height: 6rem;
+  margin-bottom: var(--space-md);
+  border-color: var(--gold-primary);
 }
 
-.picker-btn-red:hover {
-  background-color: rgba(230, 115, 115, 0.2);
-}
-.picker-btn-red:active {
-  background-color: rgba(230, 115, 115, 0.3);
-  transform: scale(0.95);
+.picker-btn-hero .picker-btn-value {
+  font-size: 3rem;
 }
 
-.picker-btn-purple {
-  background-color: var(--stat-bg-overlay);
-  border: 2px solid var(--gold-primary);
-  border-radius: var(--rSm);
-  padding: 0.5rem;
-  cursor: pointer;
-  transition: all var(--transition-normal);
-  font-family: var(--font-body);
-  color: var(--gold-primary);
+.picker-custom {
+  display: flex;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-md);
 }
 
-.picker-btn-purple:hover {
-  background-color: var(--hover-bg);
+.picker-input {
+  flex: 1;
+  text-align: center;
+  font-size: 1.125rem;
+  font-weight: var(--font-weight-bold);
+  padding: var(--space-sm);
 }
-.picker-btn-purple:active {
-  background-color: var(--active-bg);
-  transform: scale(0.95);
+
+.picker-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-sm);
 }
 
 /* Play mode category button */
 .score-btn-play {
-  min-width: 4rem;
-  padding: 0.5rem 1rem;
+  min-width: 4.25rem;
+  min-height: 2.75rem;
+  padding: 0.375rem 0.75rem;
   border-radius: var(--rSm);
   font-weight: var(--font-weight-bold);
-  font-size: 1.125rem;
-  border: none;
+  font-size: 1.25rem;
+  line-height: 1;
+  border: 2px solid transparent;
   cursor: pointer;
-  transition: all var(--transition-normal);
+  transition: all var(--transition-fast);
   font-family: var(--font-display);
-  letter-spacing: var(--letter-spacing-normal);
 }
 
 .score-btn-play:active {
@@ -190,9 +226,9 @@
 }
 
 .score-zero-only {
-  background: rgba(230, 115, 115, 0.15);
+  background: transparent;
   color: var(--error);
-  border: 2px dashed var(--error);
+  border: 2px dashed rgba(230, 115, 115, 0.6);
 }
 
 /* Score suggestion styles */
@@ -205,21 +241,6 @@
   color: var(--gold-bright);
   font-weight: var(--font-weight-bold);
   font-size: 0.75rem;
-}
-
-/* Standing bars */
-.standing-bar-end {
-  height: 3.5rem;
-  border-radius: var(--rSm);
-  display: flex;
-  align-items: center;
-  padding: 0 var(--space-md);
-  color: var(--onAccent);
-  font-weight: var(--font-weight-bold);
-  font-size: 1rem;
-  transition: width 1s ease-out;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
-  font-family: var(--font-body);
 }
 
 /* ========================================

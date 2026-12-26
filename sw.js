@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kniffel-v108';
+const CACHE_NAME = 'kniffel-v109';
 const urlsToCache = [
   './',
   './index.html',
@@ -18,6 +18,7 @@ const urlsToCache = [
   './css/components/scores.css',
   './css/components/menu.css',
   './css/components/animations.css',
+  './css/components/leaderboard.css',
   // JS modules
   './js/app.js',
   './js/state.js',
@@ -42,6 +43,9 @@ const urlsToCache = [
   './js/views/components/sideMenu.js',
   './js/views/components/picker.js',
   './js/views/components/standings.js',
+  './js/components/scoreComponents.js',
+  './js/components/ui.js',
+  './js/views/leaderboard.js',
   // Assets
   './icon-192-v2.png',
   './icon-512-v2.png',

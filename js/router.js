@@ -10,6 +10,17 @@ import { ensureSpeedBonuses } from './utils/storage.js';
 let renderFn = null;
 
 /**
+ * Update browser history, tolerating embedded contexts where it is blocked
+ */
+function setHistory(method, state, hash) {
+  try {
+    history[method](state, '', hash);
+  } catch (e) {
+    // History API unavailable: navigation still works, back button does not
+  }
+}
+
+/**
  * Initialize router with render function
  * @param {Function} render - Render callback function
  */
@@ -46,13 +57,15 @@ export function initRouter(render) {
     if (previousView === 'game' && S.view === 'setup') {
       S.game = [];
       S.cur = 0;
+      S.isBlitzMode = false;
+      S.blitzCategories = [];
     }
 
     renderFn();
   });
 
   // Initialize history state
-  history.replaceState({ view: S.view }, '', '#' + S.view);
+  setHistory('replaceState', { view: S.view }, '#' + S.view);
 }
 
 /**
@@ -68,7 +81,7 @@ export function navigateTo(view) {
     S.historyDetailPlayer = 0;
   }
 
-  history.pushState({ view: view }, '', '#' + view);
+  setHistory('pushState', { view: view }, '#' + view);
   renderFn();
 }
 
@@ -83,7 +96,7 @@ export function navigateToHistoryDetail(gameId) {
     game.players.forEach(p => ensureSpeedBonuses(p.scores));
     S.selectedHistoryGame = game;
     S.historyDetailPlayer = 0;
-    history.pushState({ view: 'history', gameId: gameId }, '', '#history-detail');
+    setHistory('pushState', { view: 'history', gameId: gameId }, '#history-detail');
     renderFn();
   }
 }

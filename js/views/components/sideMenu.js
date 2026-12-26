@@ -6,11 +6,20 @@
 import { S } from '../../state.js';
 
 /**
- * Create the hamburger button
+ * Create the hamburger button (doubles as close button while the menu is open)
  * @returns {string} HTML string
  */
 export function hamburgerButton() {
-  return `<button class="hamburger-btn btn" onclick="toggleSideMenu()">☰</button>`;
+  const label = S.sideMenuOpen ? 'Close menu' : 'Open menu';
+  return `<button class="hamburger-btn" aria-label="${label}" onclick="toggleSideMenu()">${S.sideMenuOpen ? '✕' : '☰'}</button>`;
+}
+
+function menuItem(icon, text, onClick) {
+  return `
+    <button class="side-menu-item" onclick="${onClick}">
+      <span class="side-menu-icon">${icon}</span>${text}
+    </button>
+  `;
 }
 
 /**
@@ -24,30 +33,16 @@ export function sideMenu() {
     <div class="side-menu-overlay ${openClass}" onclick="toggleSideMenu()"></div>
     <div class="side-menu ${openClass}">
       <div class="side-menu-header">
-        <h2 class="text-xl font-black text-white">Menu</h2>
+        <h2 class="side-menu-title">Menu</h2>
       </div>
       <div class="side-menu-content">
-        <button class="side-menu-item btn" onclick="navigateTo('leaderboard');toggleSideMenu()">
-          🏆 Leaderboard
-        </button>
-        <button class="side-menu-item btn" onclick="navigateTo('history');toggleSideMenu()">
-          📜 Game History
-        </button>
-        <button class="side-menu-item btn" onclick="exportData();toggleSideMenu()">
-          📥 Export Data
-        </button>
-        <button class="side-menu-item btn" onclick="triggerImport();toggleSideMenu()">
-          📤 Import Data
-        </button>
-        <button class="side-menu-item btn" onclick="forceUpdate()">
-          🔄 Update App
-        </button>
+        ${menuItem('🏆', 'Leaderboard', "navigateTo('leaderboard');toggleSideMenu()")}
+        ${menuItem('📜', 'Game History', "navigateTo('history');toggleSideMenu()")}
+        ${menuItem('📥', 'Export Data', 'exportData();toggleSideMenu()')}
+        ${menuItem('📤', 'Import Data', 'triggerImport();toggleSideMenu()')}
+        ${menuItem('🔄', 'Update App', 'forceUpdate()')}
       </div>
-      <div class="side-menu-footer">
-        <div class="text-xs text-gray-400" style="text-align:center;padding:1rem;font-family:monospace;">
-          ${S.version}
-        </div>
-      </div>
+      <div class="side-menu-footer">${S.version}</div>
     </div>
   `;
 }

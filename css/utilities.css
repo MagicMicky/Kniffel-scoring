@@ -12,7 +12,37 @@
 .py-4 { padding-top: 1rem; padding-bottom: 1rem; }
 .py-5 { padding-top: 1.25rem; padding-bottom: 1.25rem; }
 
+.p-6 { padding: 1.5rem; }
+.p-md { padding: var(--space-md); }
+.p-lg { padding: var(--space-lg); }
+.px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+.py-10 { padding-top: 2.5rem; padding-bottom: 2.5rem; }
+
+/* Margin utilities (rem scale) */
+.mb-1 { margin-bottom: 0.25rem; }
+.mb-2 { margin-bottom: 0.5rem; }
+.mb-3 { margin-bottom: 0.75rem; }
+.mb-4 { margin-bottom: 1rem; }
+.mt-1 { margin-top: 0.25rem; }
+.mt-3 { margin-top: 0.75rem; }
+
+/* Text sizes (rem scale) */
+.text-xs { font-size: 0.75rem; }
+.text-sm { font-size: 0.8125rem; }
+.text-lg { font-size: 1.125rem; }
+.text-xl { font-size: 1.25rem; }
+.text-2xl { font-size: 1.5rem; }
+.text-3xl { font-size: 1.875rem; }
+.text-4xl { font-size: 2.25rem; }
+.text-5xl { font-size: 3rem; line-height: 1; }
+
+.overflow-hidden { overflow: hidden; }
+.rounded-2xl { border-radius: var(--rLg); }
+.min-w-0 { min-width: 0; }
+.truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
 /* Gap utilities */
+.gap-1 { gap: 0.25rem; }
 .gap-2 { gap: 0.5rem; }
 .gap-3 { gap: 0.75rem; }
 
@@ -125,10 +155,11 @@
 
 /* Mode Selection Buttons */
 .mode-select-btn {
-  padding: 0.5rem 0.875rem;
+  padding: 0.5rem 0.5rem;
+  min-height: 2.75rem;
   border: 1px solid;
   border-radius: var(--rSm);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -137,10 +168,7 @@
   font-family: var(--font-body);
 }
 
-.mode-select-btn:hover {
-  transform: scale(1.05);
-  opacity: 0.9;
-}
+
 
 .mode-select-btn:active {
   transform: scale(0.95);
@@ -243,8 +271,8 @@
 .info-box {
   padding: var(--space-md);
   border-radius: var(--rMd);
-  background: var(--bg-elevated);
-  margin-bottom: var(--space-md);
+  border: 1px solid var(--border-subtle);
+  margin-bottom: var(--space-sm);
 }
 
 .info-box-default {
@@ -294,9 +322,10 @@
 /* Score Row Utilities */
 .score-row-label {
   flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-xs);
+  gap: 2px;
 }
 
 .score-row-actions {
@@ -308,13 +337,13 @@
 .label-text {
   font-family: var(--font-body);
   font-weight: var(--font-weight-medium);
-  color: var(--text-secondary);
+  color: var(--text);
   font-size: var(--font-size-body);
 }
 
 .score-hint {
   font-size: var(--font-size-tiny);
-  color: var(--muted);
+  color: var(--gold-brown);
   font-family: var(--font-body);
 }
 
@@ -355,6 +384,8 @@
 }
 
 .card-title {
+  font-size: var(--font-size-h3);
+  letter-spacing: var(--letter-spacing-normal);
   margin: 0;
   padding: 0;
   border: none;
@@ -374,24 +405,11 @@
 }
 
 /* Session Info (Play Order) */
-.session-info {
-  margin-top: var(--space-md);
-  padding: var(--space-sm);
-  background: rgba(212, 165, 116, 0.05);
-  border-radius: var(--rSm);
-  font-family: var(--font-body);
-}
 
-.session-label {
-  color: var(--muted);
-  font-size: var(--font-size-small);
-  margin-right: var(--space-xs);
-}
 
-.session-value {
-  color: var(--text);
-  font-weight: var(--font-weight-medium);
-}
+
+
+
 
 /* ========================================
    SETUP SCREEN SPECIFIC
@@ -400,7 +418,8 @@
 /* App Logo/Header */
 .app-header {
   text-align: center;
-  margin-bottom: var(--space-xl);
+  padding-top: var(--space-md);
+  margin-bottom: var(--space-lg);
 }
 
 .app-logo {
@@ -413,7 +432,7 @@
 
 .app-title {
   font-family: var(--font-display);
-  font-size: var(--font-size-h1);
+  font-size: clamp(2.5rem, 14vw, 3.75rem);
   font-weight: var(--font-weight-black);
   color: var(--gold-primary);
   letter-spacing: var(--letter-spacing-tight);
@@ -441,6 +460,9 @@
 }
 
 .player-name-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
   color: var(--text);
   font-family: var(--font-body);
 }
@@ -448,17 +470,24 @@
 /* No Players Message */
 .no-players-msg {
   text-align: center;
-  padding: var(--space-lg) 0;
+  padding: var(--space-sm) 0;
   color: var(--text-secondary);
 }
 
 /* Modal Headers */
 .modal-title {
   font-size: var(--font-size-h3);
-  font-weight: var(--font-weight-black);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--letter-spacing-none);
+  line-height: 1.2;
   color: var(--text);
   margin-bottom: var(--space-md);
   font-family: var(--font-body);
+}
+
+.modal-title.font-display {
+  font-family: var(--font-display);
+  color: var(--gold-primary);
 }
 
 .modal-subtitle {
@@ -469,8 +498,22 @@
 }
 
 /* Stats Grid Variant */
-.stats-grid-2col {
+.stats.stats-grid-2col {
   grid-template-columns: repeat(2, 1fr);
+}
+
+.stats.stats-4 {
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-xs);
+  margin-bottom: 0;
+}
+
+.stats-4 .stat {
+  padding: var(--space-sm) var(--space-xs);
+}
+
+.stats-4 .stat-value {
+  font-size: 1.25rem;
 }
 
 /* ========================================
@@ -479,15 +522,15 @@
    ======================================== */
 
 .page-header {
-  margin-bottom: var(--space-lg);
+  margin-bottom: var(--space-md);
 }
 
 .page-header-bar {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  justify-content: space-between;
-  padding: var(--space-sm) 0;
-  gap: var(--space-md);
+  gap: var(--space-sm);
+  min-height: 2.75rem;
 }
 
 .page-title {
@@ -502,50 +545,149 @@
 }
 
 .header-spacer {
-  width: 3rem;
   flex-shrink: 0;
 }
 
-/* Text gold utility for back buttons */
-.text-gold {
-  color: var(--gold-muted) !important;
+
+
+
+
+/* Back button in page headers */
+.header-back {
+  color: var(--gold-muted);
+  padding: var(--space-sm) var(--space-sm) var(--space-sm) 0;
+  min-height: 2.75rem;
+  justify-self: start;
 }
 
-.text-gold:hover {
-  color: var(--gold-primary) !important;
+/* ========================================
+   EMPTY STATES
+   ======================================== */
+.empty-state {
+  text-align: center;
+  padding: var(--space-xl) var(--space-md);
+  color: var(--text-secondary);
 }
 
-/* Game header (in-game specific) */
-.game-header {
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  background: var(--bg-primary);
-  border-bottom: 1px solid var(--border-primary);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+.empty-state-icon {
+  font-size: 3rem;
+  line-height: 1;
+  margin-bottom: var(--space-md);
 }
 
-.game-header-content {
+.empty-state-title {
+  font-family: var(--font-display);
+  font-size: var(--font-size-h3);
+  font-weight: var(--font-weight-bold);
+  color: var(--text);
+  margin-bottom: var(--space-xs);
+}
+
+.empty-state-text {
+  font-size: var(--font-size-small);
+}
+
+/* ========================================
+   HISTORY LIST
+   ======================================== */
+.history-card {
+  background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-tertiary) 100%);
+  border: 2px solid var(--border-primary);
+  border-radius: var(--rMd);
+  padding: var(--space-md);
+  cursor: pointer;
+  transition: border-color var(--transition-fast);
+}
+
+.history-card:active {
+  border-color: var(--gold-brown);
+}
+
+.history-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-sm);
+}
+
+.history-card-actions {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: var(--space-xs) var(--space-md);
-  max-width: 28rem;
-  margin: 0 auto;
+  gap: var(--space-xs);
+  flex-shrink: 0;
 }
 
-.game-header-content h1 {
-  font-family: var(--font-display);
-  font-size: var(--font-size-app-bar);
+.history-date {
   font-weight: var(--font-weight-bold);
-  color: var(--gold-primary);
-  margin: 0;
-  letter-spacing: var(--letter-spacing-slight);
+  color: var(--text);
 }
 
-/* Compact buttons for game header - reduces total bar height */
-.game-header-content .btn-text,
-.game-header-content .btn-sm {
-  min-height: 2rem;  /* 32px instead of 40px */
-  padding: 0.5rem 1rem;  /* Reduced from 0.625rem 1.25rem */
+.history-time {
+  font-size: var(--font-size-small);
+  color: var(--gold-brown);
+}
+
+.history-players {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding-top: var(--space-sm);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.history-player {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  color: var(--text-secondary);
+}
+
+.history-player-name {
+  flex: 1;
+  min-width: 0;
+}
+
+.history-player-score {
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-bold);
+  font-size: 1.125rem;
+}
+
+.history-player-winner {
+  color: var(--gold-bright);
+  font-weight: var(--font-weight-bold);
+}
+
+.history-card-foot {
+  margin-top: var(--space-sm);
+  text-align: right;
+  font-size: var(--font-size-small);
+  color: var(--gold-brown);
+}
+
+.mode-badge-btn {
+  cursor: pointer;
+  min-height: 2rem;
+}
+
+.mode-editor {
+  margin-top: var(--space-sm);
+  padding: var(--space-sm);
+  border-radius: var(--rSm);
+  background: var(--card-bg-overlay);
+  border: 1px solid var(--border-subtle);
+  cursor: default;
+}
+
+.mode-editor-label {
+  font-size: var(--font-size-small);
+  color: var(--text-secondary);
+  text-align: center;
+  margin-bottom: var(--space-sm);
+}
+
+.mode-editor-options {
+  display: flex;
+  gap: var(--space-xs);
 }

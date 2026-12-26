@@ -6,7 +6,7 @@
 import { S } from '../state.js';
 import { color, formatDate, formatTime, escapeHtml } from '../utils/helpers.js';
 import { gameView } from './game.js';
-import { PageHeader } from '../components/ui.js';
+import { PageHeader, EmptyState } from '../components/ui.js';
 
 /**
  * Render history list view
@@ -18,7 +18,7 @@ export function historyListView() {
     : historyGamesList();
 
   return `
-    <div class="container container-fullheight p-md">
+    <div class="container container-fullheight">
       ${PageHeader({
         title: '📜 History',
         backButton: 'navigateTo(\'setup\')'
@@ -32,12 +32,7 @@ export function historyListView() {
  * Create no history message
  */
 function noHistoryMessage() {
-  return `
-    <div class="text-center py-5 text-purple-200">
-      <p class="text-5xl mb-4">📜</p>
-      <p>No games yet</p>
-    </div>
-  `;
+  return EmptyState({ icon: '📜', title: 'No games yet', text: 'Finished games will show up here' });
 }
 
 /**
@@ -86,30 +81,30 @@ function getModeBadge(game) {
 function historyGamesList() {
   return S.history.map(game => {
     const sorted = [...game.players].sort((a, b) => b.total - a.total);
-    const playersList = sorted.map((p, i) => {
-      const isWinner = i === 0;
-      const playerColor = color(p.pid);
+    const topScore = sorted[0].total;
+
+    const playersList = sorted.map(p => {
+      const isWinner = p.total === topScore;
       return `
-        <div class="flex justify-between items-center ${isWinner ? 'text-yellow-400 font-bold' : 'text-white'}">
-          <div class="flex items-center gap-2">
-            <div class="color-dot-sm" style="background:${playerColor}"></div>
-            <span>${isWinner ? '🏆 ' : ''}${escapeHtml(p.name)}</span>
-          </div>
-          <span class="text-lg">${p.total}</span>
+        <div class="history-player ${isWinner ? 'history-player-winner' : ''}">
+          <div class="color-dot-sm" style="background:${color(p.pid)}"></div>
+          <span class="history-player-name truncate">${escapeHtml(p.name)}${isWinner ? ' 🏆' : ''}</span>
+          <span class="history-player-score">${p.total}</span>
         </div>
       `;
     }).join('');
 
-    const duration = game.dur ? ` • ${game.dur}m` : '';
+    const duration = game.dur ? ` · ${game.dur}m` : '';
     const modeBadge = getModeBadge(game);
     const isEditing = S.editingGameMode === game.id;
 
     // Show mode selector if: unknown mode OR currently editing this game
     const showModeSelector = modeBadge.needsUpdate || isEditing;
-    const modeSelector = showModeSelector ? `
-      <div class="mt-3 p-3 rounded-xl" style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1)" onclick="event.stopPropagation()">
-        <p class="text-xs text-purple-200 mb-2 text-center">${modeBadge.needsUpdate ? '❓ Select' : '✏️ Change'} game mode:</p>
-        <div class="flex gap-2 justify-center">
+
+    const footer = showModeSelector ? `
+      <div class="mode-editor" onclick="event.stopPropagation()">
+        <p class="mode-editor-label">${modeBadge.needsUpdate ? 'How was this game played?' : 'Change game mode'}</p>
+        <div class="mode-editor-options">
           <button class="mode-select-btn mode-badge-score" onclick="updateGameMode(${game.id}, 'score', false)">
             📝 Score
           </button>
@@ -121,36 +116,27 @@ function historyGamesList() {
           </button>
         </div>
       </div>
-    ` : `
-      <div class="text-center mt-3">
-        <span class="text-purple-200 text-xs">👁️ Tap to view details</span>
-      </div>
-    `;
+    ` : `<div class="history-card-foot">View scorecard ›</div>`;
 
     return `
-      <div class="glass rounded-2xl p-4" style="cursor:pointer;transition:all 0.15s"
-           onclick="${showModeSelector ? '' : `viewHistoryGame(${game.id})`}"
-           onmouseover="this.style.background='rgba(255,255,255,0.15)'"
-           onmouseout="this.style.background='rgba(255,255,255,0.1)'">
-        <div class="flex justify-between items-start mb-3">
-          <div class="flex-1">
-            <div class="flex items-center gap-2 mb-1">
-              <p class="font-bold text-white">${formatDate(game.date)}</p>
-              <span class="mode-badge ${modeBadge.cssClass}"
-                    style="cursor:pointer;transition:opacity 0.2s"
-                    onclick="event.stopPropagation();toggleModeEditor(${game.id})"
-                    onmouseover="this.style.opacity='0.7'"
-                    onmouseout="this.style.opacity='1'"
-                    title="Click to ${isEditing ? 'cancel' : 'change mode'}">
-                ${modeBadge.icon} ${modeBadge.label}
-              </span>
-            </div>
-            <p class="text-sm text-purple-200">${formatTime(game.date)}${duration}</p>
+      <div class="history-card" onclick="${showModeSelector ? '' : `viewHistoryGame(${game.id})`}">
+        <div class="history-card-head">
+          <div class="min-w-0">
+            <p class="history-date">${formatDate(game.date)}</p>
+            <p class="history-time">${formatTime(game.date)}${duration}</p>
           </div>
-          <button class="delete-btn" onclick="event.stopPropagation();delH(${game.id})">🗑️</button>
+          <div class="history-card-actions">
+            <button class="mode-badge mode-badge-btn ${modeBadge.cssClass}"
+                    onclick="event.stopPropagation();toggleModeEditor(${game.id})"
+                    title="${isEditing ? 'Cancel' : 'Change mode'}">
+              ${modeBadge.icon} ${modeBadge.label}
+            </button>
+            <button class="btn-icon-sm" aria-label="Delete game"
+                    onclick="event.stopPropagation();delH(${game.id})">🗑️</button>
+          </div>
         </div>
-        <div class="space-y-2">${playersList}</div>
-        ${modeSelector}
+        <div class="history-players">${playersList}</div>
+        ${footer}
       </div>
     `;
   }).join('');

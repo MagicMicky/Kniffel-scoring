@@ -10,8 +10,8 @@
 
   /* Font Sizes - Headlines */
   --font-size-h1: 64px;
-  --font-size-h2: 48px;
-  --font-size-h3: 32px;
+  --font-size-h2: 32px;
+  --font-size-h3: 24px;
 
   /* Font Sizes - Body */
   --font-size-body: 15px;
@@ -35,8 +35,8 @@
   --font-weight-black: 900;
 
   /* Letter Spacing */
-  --letter-spacing-tight: -2px;
-  --letter-spacing-normal: -1px;
+  --letter-spacing-tight: -1px;
+  --letter-spacing-normal: -0.5px;
   --letter-spacing-none: 0;
   --letter-spacing-slight: 0.5px;
   --letter-spacing-wide: 2px;
@@ -130,6 +130,9 @@
   --space-2xl: 32px;
   --space-3xl: 40px;
 
+  /* Inner padding of cards (score rows bleed to the card edge with it) */
+  --card-pad: 20px;
+
   /* Legacy spacing mappings */
   --s1: 4px;
   --s2: 8px;
@@ -167,8 +170,8 @@
   --z-elevated: 1;
   --z-overlay: 10;
   --z-sticky: 20;
-  --z-modal-backdrop: 50;
-  --z-modal: 100;
+  --z-modal-backdrop: 500;
+  --z-modal: 510;
   --z-menu: 1000;
   --z-toast: 9999;
 }

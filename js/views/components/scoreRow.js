@@ -26,7 +26,7 @@ export function upperScoreRow(category, score) {
     showClear: hasScore,
     onClear: `clr('${category.id}')`,
     onSelect: `openUp('${category.id}',${category.value},'${category.name}')`
-  }) + `<div class="divider"></div>`;
+  });
 }
 
 /**
@@ -48,7 +48,7 @@ export function lowerScoreRow(category, score) {
     showClear: hasScore,
     onClear: `clr('${category.id}')`,
     onSelect: `openLo('${category.id}','${category.type}',${category.fixed || category.max},'${category.name}')`
-  }) + `<div class="divider"></div>`;
+  });
 }
 
 /**
@@ -75,7 +75,7 @@ export function upperScoreRowPlay(category, currentScore, possibleScore, canSele
       speedBonus,
       onClear: `clr('${category.id}')`,
       onSelect: ''
-    }) + `<div class="divider"></div>`;
+    });
   } else if (canSelect) {
     // Can select score
     const state = possibleScore > 0 ? 'available' : 'zero-only';
@@ -87,7 +87,7 @@ export function upperScoreRowPlay(category, currentScore, possibleScore, canSele
       variant: 'upper',
       showClear: false,
       onSelect: `selectPlayScore('${category.id}',${possibleScore})`
-    }) + `<div class="divider"></div>`;
+    });
   } else {
     // Disabled (not current turn)
     return ScoreRow({
@@ -97,7 +97,7 @@ export function upperScoreRowPlay(category, currentScore, possibleScore, canSele
       variant: 'upper',
       showClear: false,
       disabled: true
-    }) + `<div class="divider"></div>`;
+    });
   }
 }
 
@@ -125,7 +125,7 @@ export function lowerScoreRowPlay(category, currentScore, possibleScore, canSele
       speedBonus,
       onClear: `clr('${category.id}')`,
       onSelect: ''
-    }) + `<div class="divider"></div>`;
+    });
   } else if (canSelect) {
     // Can select score
     const state = possibleScore > 0 ? 'available' : 'zero-only';
@@ -137,7 +137,7 @@ export function lowerScoreRowPlay(category, currentScore, possibleScore, canSele
       variant: 'lower',
       showClear: false,
       onSelect: `selectPlayScore('${category.id}',${possibleScore})`
-    }) + `<div class="divider"></div>`;
+    });
   } else {
     // Disabled (not current turn)
     return ScoreRow({
@@ -147,7 +147,7 @@ export function lowerScoreRowPlay(category, currentScore, possibleScore, canSele
       variant: 'lower',
       showClear: false,
       disabled: true
-    }) + `<div class="divider"></div>`;
+    });
   }
 }
 
@@ -162,15 +162,9 @@ export function lowerScoreRowPlay(category, currentScore, possibleScore, canSele
  */
 export function readOnlyScoreRow(name, score, colorClass, categoryId = null, scores = null) {
   const hasSB = categoryId && scores && hasSpeedBonus(scores, categoryId);
-  const speedBonusIndicator = hasSB ? ' ⚡' : '';
 
-  // For backward compatibility, we still output the old structure
-  // TODO: Migrate to ReadOnlyScoreRow component in future refactoring
-  return `
-    <div class="flex items-center justify-between px-4 py-3">
-      <span class="font-medium text-gray-800">${name}</span>
-      <span class="score-btn ${colorClass}">${score !== null ? score : 0}${speedBonusIndicator}</span>
-    </div>
-    <div class="divider"></div>
-  `;
+  return ReadOnlyScoreRow({
+    label: name,
+    value: `${score !== null ? score : 0}${hasSB ? ' ⚡' : ''}`
+  });
 }

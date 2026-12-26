@@ -6,8 +6,20 @@
 import { BLITZ_TIMER_DURATION } from './constants.js';
 import { ensureSpeedBonuses } from './utils/storage.js';
 
+/**
+ * Read JSON from localStorage, falling back when storage is unavailable or corrupt
+ */
+function readStored(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch (e) {
+    return fallback;
+  }
+}
+
 // Load and migrate history data (ensure backward compatibility)
-const loadedHistory = JSON.parse(localStorage.getItem('yahtzeeH') || '[]');
+const loadedHistory = readStored('yahtzeeH', []);
 loadedHistory.forEach(game => {
   if (game.players) {
     game.players.forEach(p => ensureSpeedBonuses(p.scores));
@@ -17,11 +29,11 @@ loadedHistory.forEach(game => {
 // Global state object
 export const S = {
   view: 'setup',
-  known: JSON.parse(localStorage.getItem('yahtzeeP') || '[]'),
+  known: readStored('yahtzeeP', []),
   game: [],
   cur: 0,
   history: loadedHistory,
-  savedGame: JSON.parse(localStorage.getItem('yahtzeeSaved') || 'null'),
+  savedGame: readStored('yahtzeeSaved', null),
   start: null,
   picker: null,
   mgr: false,
@@ -62,6 +74,8 @@ export const S = {
   bonusJustClaimed: false,
   // Track all dice rolls for fun stats (Play Mode only)
   diceHistory: [],
+  // App-level confirm dialog: { icon, title, message, confirmText, danger }
+  confirm: null,
   // Leaderboard badge modal
   selectedBadge: null,
   // Leaderboard tab selection: 'normal' or 'blitz'

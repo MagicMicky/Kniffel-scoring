@@ -3,19 +3,22 @@
  * Reusable modal overlay wrapper
  */
 
+import { S } from '../../state.js';
+
 /**
  * Create a modal wrapper
  * @param {string} content - Inner content HTML
  * @param {string} [onClose] - Click handler for closing modal
  * @param {string} [customClass] - Additional classes for modal
- * @param {string} [customStyle] - Additional inline styles
+ * @param {string} [customStyle] - Additional inline styles (dynamic values only)
  * @returns {string} Modal HTML
  */
 export function modal(content, onClose = '', customClass = '', customStyle = '') {
   const closeHandler = onClose ? `onclick="${onClose}"` : '';
+  const styleAttr = customStyle ? `style="${customStyle}"` : '';
   return `
     <div class="modal-overlay" ${closeHandler}>
-      <div class="modal ${customClass}" onclick="event.stopPropagation()" style="${customStyle}">
+      <div class="modal ${customClass}" onclick="event.stopPropagation()" ${styleAttr}>
         ${content}
       </div>
     </div>
@@ -23,29 +26,50 @@ export function modal(content, onClose = '', customClass = '', customStyle = '')
 }
 
 /**
- * Create a confirmation modal
+ * Create a confirmation-style modal (icon, title, message, stacked actions)
  * @param {Object} options - Modal options
- * @param {string} options.icon - Emoji icon
+ * @param {string} [options.icon] - Emoji icon
  * @param {string} options.title - Modal title
- * @param {string} options.message - Main message
+ * @param {string} [options.message] - Main message (trusted HTML)
  * @param {string} [options.submessage] - Secondary message
- * @param {Array} options.buttons - Array of button configs {text, class, onclick}
+ * @param {Array} options.buttons - Array of button configs {text, variant, onClick}
+ * @param {string} [options.onClose] - Handler for tapping the backdrop
  * @returns {string} Modal HTML
  */
-export function confirmModal({ icon, title, message, submessage = '', buttons }) {
+export function confirmModal({ icon = '', title, message = '', submessage = '', buttons, onClose = '' }) {
   const buttonsHtml = buttons.map(btn =>
-    `<button class="btn ${btn.class} font-${btn.fontWeight || 'bold'} py-${btn.padding || 4} px-4 rounded-xl w-full ${btn.textSize || 'text-lg'}" onclick="${btn.onclick}">${btn.text}</button>`
+    `<button class="btn-${btn.variant || 'secondary'} w-full" onclick="${btn.onClick}">${btn.text}</button>`
   ).join('');
 
   return modal(`
-    <div class="text-center mb-4">
-      <div class="text-5xl mb-3">${icon}</div>
-      <h3 class="text-2xl font-black text-gray-800 mb-2">${title}</h3>
-      <p class="text-gray-600">${message}</p>
-      ${submessage ? `<p class="text-gray-500 text-sm">${submessage}</p>` : ''}
+    <div class="modal-hero">
+      ${icon ? `<div class="modal-hero-icon">${icon}</div>` : ''}
+      <h3 class="modal-title">${title}</h3>
+      ${message ? `<p class="modal-text">${message}</p>` : ''}
+      ${submessage ? `<p class="modal-subtext">${submessage}</p>` : ''}
     </div>
-    <div class="flex flex-col gap-3">
+    <div class="modal-actions">
       ${buttonsHtml}
     </div>
-  `, 'event.stopPropagation()');
+  `, onClose, 'modal-confirm');
+}
+
+/**
+ * Render the app-level confirm dialog (replacement for window.confirm)
+ * Driven by S.confirm = { title, message, confirmText, danger }
+ * @returns {string} Modal HTML or empty string
+ */
+export function confirmDialog() {
+  if (!S.confirm) return '';
+  const c = S.confirm;
+  return confirmModal({
+    icon: c.icon || '',
+    title: c.title,
+    message: c.message || '',
+    onClose: 'confirmNo()',
+    buttons: [
+      { text: c.confirmText || 'Confirm', variant: c.danger ? 'danger' : 'primary', onClick: 'confirmYes()' },
+      { text: 'Cancel', variant: 'secondary', onClick: 'confirmNo()' }
+    ]
+  });
 }

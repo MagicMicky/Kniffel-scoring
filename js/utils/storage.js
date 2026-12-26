@@ -10,8 +10,12 @@ import { grand } from './scoring.js';
  * Save players and history to localStorage
  */
 export function save() {
-  localStorage.setItem('yahtzeeP', JSON.stringify(S.known));
-  localStorage.setItem('yahtzeeH', JSON.stringify(S.history));
+  try {
+    localStorage.setItem('yahtzeeP', JSON.stringify(S.known));
+    localStorage.setItem('yahtzeeH', JSON.stringify(S.history));
+  } catch (e) {
+    // Storage unavailable (private mode / embedded): keep state in memory
+  }
 }
 
 /**
@@ -36,7 +40,11 @@ export function saveCurrentGame() {
     speedBonusEarned: S.speedBonusEarned,
     diceHistory: S.diceHistory
   };
-  localStorage.setItem('yahtzeeSaved', JSON.stringify(gameState));
+  try {
+    localStorage.setItem('yahtzeeSaved', JSON.stringify(gameState));
+  } catch (e) {
+    // Storage unavailable: keep the paused game in memory only
+  }
   S.savedGame = gameState;
 }
 
@@ -44,7 +52,11 @@ export function saveCurrentGame() {
  * Clear saved game from localStorage
  */
 export function clearSavedGame() {
-  localStorage.removeItem('yahtzeeSaved');
+  try {
+    localStorage.removeItem('yahtzeeSaved');
+  } catch (e) {
+    // Storage unavailable
+  }
   S.savedGame = null;
 }
 
